@@ -4,7 +4,7 @@ go 1.26.8
 
 require (
 	webtyp.com/apptest v0.0.3
-	webtyp.com/widget v0.6.52
+	webtyp.com/widget v0.6.53
 )
 
 require (
