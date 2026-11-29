@@ -5,7 +5,7 @@ go 1.26.8
 require (
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crud v0.0.20
-	webtyp.com/crypto v0.0.30
+	webtyp.com/crypto v0.0.33
 	webtyp.com/ddl v0.0.59
 	webtyp.com/dom v0.13.34
 	webtyp.com/env v0.1.3
