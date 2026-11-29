@@ -180,15 +180,23 @@ const (
 
 // Screen is the passkey entry screen (a view.EntryScreen): the setup form while the server waits for its first
 // administrator, the passkey button otherwise. A passkey works at every door, so it is always open.
-func Screen(d view.BrowserDeps) (view.Entry, bool, error) {
-	status, body, err := getSetupState()
-	if err != nil {
-		return view.Entry{}, false, err
-	}
-	if status == 200 && string(body) == auth.SetupRequired {
-		e, err := setupEntry(d)
-		return e, err == nil, err
-	}
+func Screen(d view.BrowserDeps, done func(view.Entry, bool, error)) {
+	fetch.Get(passkey.PathSetup).Send(func(resp *fetch.Response, err error) {
+		if err != nil {
+			done(view.Entry{}, false, err)
+			return
+		}
+		if resp != nil && resp.Status == 200 && string(resp.Body()) == auth.SetupRequired {
+			e, err := setupEntry(d)
+			done(e, err == nil, err)
+			return
+		}
+		done(signInEntry(), true, nil)
+	})
+}
+
+// signInEntry is the passkey button.
+func signInEntry() view.Entry {
 	message := NewString("")
 	button := Button().
 		Class(widget.NameField.Class(widget.PartSubmit).String()).
@@ -203,7 +211,7 @@ func Screen(d view.BrowserDeps) (view.Entry, bool, error) {
 				Navigate("")
 			}()
 		})
-	return view.Entry{Subtitle: textPasskeySubtitle, Form: button, Message: message}, true, nil
+	return view.Entry{Subtitle: textPasskeySubtitle, Form: button, Message: message}
 }
 
 func setupEntry(d view.BrowserDeps) (view.Entry, error) {
@@ -230,25 +238,6 @@ func setupEntry(d view.BrowserDeps) (view.Entry, error) {
 		}()
 	})
 	return view.Entry{Subtitle: textSetupSubtitle, Form: f.Render(), Message: message}, nil
-}
-
-// getSetupState asks whether the first-administrator setup is pending (404 when it is not offered at all).
-func getSetupState() (int, []byte, error) {
-	type answer struct {
-		status int
-		body   []byte
-		err    error
-	}
-	ch := make(chan answer, 1)
-	fetch.Get(passkey.PathSetup).Send(func(resp *fetch.Response, err error) {
-		if err != nil || resp == nil {
-			ch <- answer{err: err}
-			return
-		}
-		ch <- answer{status: resp.Status, body: resp.Body()}
-	})
-	a := <-ch
-	return a.status, a.body, a.err
 }
 
 var _ view.EntryScreen = Screen

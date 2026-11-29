@@ -34,21 +34,25 @@ const (
 
 // Screen is the trusted-device entry screen at this door (a view.EntryScreen): the first-setup form while no
 // administrator exists, the key form otherwise, and open=false from the Internet.
-func Screen(d view.BrowserDeps) (view.Entry, bool, error) {
-	status, body, err := getStatus(auth.PathSetup)
-	switch {
-	case err != nil:
-		return view.Entry{}, false, err
-	case status == statusNotFound:
-		return view.Entry{}, false, nil
-	case status != 200:
-		return view.Entry{}, false, trustedip.ErrAdminsUnreadable
-	case string(body) == auth.SetupRequired:
-		e, err := setupEntry(d)
-		return e, err == nil, err
-	}
-	e, err := loginEntry(d)
-	return e, err == nil, err
+func Screen(d view.BrowserDeps, done func(view.Entry, bool, error)) {
+	fetch.Get(auth.PathSetup).Send(func(resp *fetch.Response, err error) {
+		switch {
+		case err != nil:
+			done(view.Entry{}, false, err)
+		case resp == nil:
+			done(view.Entry{}, false, trustedip.ErrAdminsUnreadable)
+		case resp.Status == statusNotFound:
+			done(view.Entry{}, false, nil)
+		case resp.Status != 200:
+			done(view.Entry{}, false, trustedip.ErrAdminsUnreadable)
+		case string(resp.Body()) == auth.SetupRequired:
+			e, err := setupEntry(d)
+			done(e, err == nil, err)
+		default:
+			e, err := loginEntry(d)
+			done(e, err == nil, err)
+		}
+	})
 }
 
 func loginEntry(d view.BrowserDeps) (view.Entry, error) {
@@ -94,25 +98,6 @@ func skipValidation(inp any) {
 	if s, ok := inp.(interface{ SetSkipValidation(bool) }); ok {
 		s.SetSkipValidation(true)
 	}
-}
-
-// getStatus asks path and waits for the answer; valid because the session is built from main, not a JS callback.
-func getStatus(path string) (int, []byte, error) {
-	type answer struct {
-		status int
-		body   []byte
-		err    error
-	}
-	ch := make(chan answer, 1)
-	fetch.Get(path).Send(func(resp *fetch.Response, err error) {
-		if err != nil || resp == nil {
-			ch <- answer{err: err}
-			return
-		}
-		ch <- answer{status: resp.Status, body: resp.Body()}
-	})
-	a := <-ch
-	return a.status, a.body, a.err
 }
 
 // post sends data to path; on success the page reloads into the session the server just issued.

@@ -14,25 +14,23 @@ import (
 // opMe is the crud read of who is signed in.
 var opMe = router.Operation{Module: Definition.Name, Entity: MeModel.Name, Action: model.Read}
 
-// ReadMe asks the server who is signed in. ok is false when nobody is (no session, or the user no longer exists);
-// err is not nil only when the server did not answer (model.ErrorUnreachable). It blocks, so call it from main, not
-// from a JS callback.
+// ReadMe asks the server who is signed in and hands the answer to done. ok is false when nobody is (no session, or the
+// user no longer exists); err is not nil only when the server did not answer (model.ErrorUnreachable). It never waits:
+// the page is built when the answer arrives.
 //
-//	me, ok, err := authority.ReadMe(caller)
-func ReadMe(caller router.Caller) (me Me, ok bool, err error) {
+//	authority.ReadMe(caller, func(me authority.Me, ok bool, err error) { … })
+func ReadMe(caller router.Caller, done func(me Me, ok bool, err error)) {
 	var rows MeList
-	done := make(chan error, 1)
-	caller.Call(opMe, &crud.ReadArgs{}, &rows, func(e error) { done <- e })
-	if e := <-done; e != nil {
-		if model.KindOf(e) == model.ErrorUnreachable {
-			return Me{}, false, e
+	caller.Call(opMe, &crud.ReadArgs{}, &rows, func(e error) {
+		switch {
+		case e != nil && model.KindOf(e) == model.ErrorUnreachable:
+			done(Me{}, false, e)
+		case e != nil, len(rows) == 0 || rows[0] == nil:
+			done(Me{}, false, nil)
+		default:
+			done(*rows[0], true, nil)
 		}
-		return Me{}, false, nil
-	}
-	if len(rows) == 0 || rows[0] == nil {
-		return Me{}, false, nil
-	}
-	return *rows[0], true, nil
+	})
 }
 
 // SignOut ends the session of any mode, then calls done (the caller reloads the page).
