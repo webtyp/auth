@@ -25,8 +25,7 @@ const (
 	setupCodeSep     = "-"
 	maxSetupFailures = 5
 
-	setupRequired = `{"required":true}`
-	setupDone     = `{"required":false}`
+	setupDone = `{"required":false}`
 
 	reasonSetupCode securityevent.Reason = "wrong setup code"
 )
@@ -89,7 +88,7 @@ func (m *Module) setupState(ctx router.Context) {
 		ctx.Write([]byte(ErrAdminsUnreadable.Error()))
 	case ok:
 		ctx.WriteStatus(200)
-		ctx.Write([]byte(setupRequired))
+		ctx.Write([]byte(auth.SetupRequired))
 	default:
 		ctx.WriteStatus(200)
 		ctx.Write([]byte(setupDone))

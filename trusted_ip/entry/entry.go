@@ -1,7 +1,12 @@
-package trustedip
+// Package entry is the browser half of trusted-device sign-in: the entry screen the app lists in its browser side. A
+// package of its own, so the server and the edge, which import trustedip, never reach dom:
+//
+//	browser.Browser{…, SignIn: []view.EntryScreen{trustedipentry.Screen}}
+package entry
 
 import (
 	"webtyp.com/auth"
+	trustedip "webtyp.com/auth/trusted_ip"
 	. "webtyp.com/dom"
 	"webtyp.com/fetch"
 	"webtyp.com/fmt"
@@ -12,10 +17,10 @@ import (
 	"webtyp.com/view"
 )
 
-// The browser half of this mode: the screen it gives the chassis (view.EntryScreen). It asks its own route which
-// screen applies at this door (ARCHITECTURE D78): 404 = not open here (the Internet), "required" = first setup,
-// otherwise the key form.
+// The screen asks its own route which form applies at this door (ARCHITECTURE D78): 404 = not open here (the
+// Internet), "required" = first setup, otherwise the key form.
 const (
+	statusNotFound              = 404
 	textSignIn        lang.Text = "Sign in"
 	textCreateAdmin   lang.Text = "Create administrator"
 	textSetupFailed   lang.Text = "The administrator could not be created. Check the RUT entered."
@@ -27,9 +32,9 @@ const (
 	fieldCode                   = "code"
 )
 
-// EntryScreen is this mode's entry screen at this door: the first-setup form while no administrator exists, the key
-// form otherwise, and open=false from the Internet.
-func (t Mode) EntryScreen(d view.BrowserDeps) (view.Entry, bool, error) {
+// Screen is the trusted-device entry screen at this door (a view.EntryScreen): the first-setup form while no
+// administrator exists, the key form otherwise, and open=false from the Internet.
+func Screen(d view.BrowserDeps) (view.Entry, bool, error) {
 	status, body, err := getStatus(auth.PathSetup)
 	switch {
 	case err != nil:
@@ -37,8 +42,8 @@ func (t Mode) EntryScreen(d view.BrowserDeps) (view.Entry, bool, error) {
 	case status == statusNotFound:
 		return view.Entry{}, false, nil
 	case status != 200:
-		return view.Entry{}, false, ErrAdminsUnreadable
-	case string(body) == setupRequired:
+		return view.Entry{}, false, trustedip.ErrAdminsUnreadable
+	case string(body) == auth.SetupRequired:
 		e, err := setupEntry(d)
 		return e, err == nil, err
 	}
@@ -131,4 +136,4 @@ func post(path string, data model.Encodable, done func(error), refused func()) {
 	})
 }
 
-var _ view.EntryScreen = Mode{}
+var _ view.EntryScreen = Screen

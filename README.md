@@ -112,8 +112,11 @@ SignIn: []auth.Mode{
 }
 ```
 
-Each mode serves its routes and gives its entry screen (`view.EntryScreen`); it asks its own route whether it is open
-at the door the visit came through. While no administrator exists, `trusted_ip` offers its first-run setup on the
+Each mode serves its routes. Its entry screen lives in a package of its own that only the browser imports
+(`auth/passkey/entry`, `auth/trusted_ip/entry`, each with `Screen`, a `view.EntryScreen`), so the server and the edge
+never reach the UI; the app lists the screens in its browser side, `browser.Browser{…, SignIn:
+[]view.EntryScreen{trustedipentry.Screen}}`. Each screen asks its own route whether it is open at the door the visit
+came through. While no administrator exists, `trusted_ip` offers its first-run setup on the
 local network and `passkey` writes a one-time code in the server log: whoever presents it enrolls their passkey and
 becomes the administrator. `auth.MigrateModes` creates the tables of the modes that keep them (passkey).
 

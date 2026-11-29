@@ -21,7 +21,6 @@ func (f loginFailure) Error() string { return f.body }
 const (
 	statusNotFound    = 404
 	statusUnavailable = 503
-	setupRequired     = `{"required":true}`
 	setupDone         = `{"required":false}`
 )
 
@@ -260,7 +259,7 @@ func (a *Authenticator) mountSetup(r router.Router, afterLogin string) {
 			ctx.Write([]byte(ErrAdminsUnreadable.Error()))
 		case ok:
 			ctx.WriteStatus(200)
-			ctx.Write([]byte(setupRequired))
+			ctx.Write([]byte(auth.SetupRequired))
 		default:
 			ctx.WriteStatus(200)
 			ctx.Write([]byte(setupDone))

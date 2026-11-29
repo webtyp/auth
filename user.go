@@ -392,6 +392,10 @@ const (
 	// environment.
 	PathSetup = "/setup"
 
+	// SetupRequired is what a mode's setup route answers (GET) while no
+	// administrator exists; its entry screen compares the body with it.
+	SetupRequired = `{"required":true}`
+
 	// PathOAuthPrefix es la raiz bajo la que oauth2.Authenticator monta sus
 	// rutas. Es la unica definicion de esa cadena en el repositorio.
 	PathOAuthPrefix = "/oauth/"

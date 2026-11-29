@@ -1,18 +1,21 @@
 //go:build wasm
 
-package passkey
-
-// The browser half of this mode (WebAuthn exists only in a browser, hence the wasm tag): sign in, enroll, the
-// first-administrator setup with the one-time code, and the screen it gives the chassis (view.EntryScreen).
+// Package entry is the browser half of passkey sign-in (WebAuthn exists only in a browser, hence the wasm tag): sign
+// in, enroll, the first-administrator setup with the one-time code, and the entry screen the app lists in its browser
+// side. A package of its own, so the server and the edge, which import passkey, never reach dom:
+//
+//	browser.Browser{…, SignIn: []view.EntryScreen{passkeyentry.Screen}}
+package entry
 
 import (
 	"webtyp.com/auth"
+	"webtyp.com/auth/passkey"
 	"webtyp.com/base64"
 	. "webtyp.com/dom"
-	. "webtyp.com/html"
 	"webtyp.com/fetch"
 	"webtyp.com/fmt"
 	"webtyp.com/form"
+	. "webtyp.com/html"
 	"webtyp.com/json"
 	"webtyp.com/lang"
 	"webtyp.com/model"
@@ -54,9 +57,9 @@ func post(path string, body []byte) (status int, data []byte, err error) {
 // SignIn signs in with a passkey of this device: no session is needed. It blocks,
 // so call it from a goroutine started by a click (webauthn.Get requires it):
 //
-//	button.OnClick(func(Event) { go func() { if err := passkey.SignIn(); err == nil { reload() } }() })
+//	button.OnClick(func(Event) { go func() { if err := entry.SignIn(); err == nil { reload() } }() })
 func SignIn() error {
-	status, data, err := post(PathVerifyOptions, nil)
+	status, data, err := post(passkey.PathVerifyOptions, nil)
 	if err != nil {
 		return err
 	}
@@ -64,7 +67,7 @@ func SignIn() error {
 		return fmt.Err(errStatus, fmt.Convert(status).String())
 	}
 
-	var opts VerifyOptions
+	var opts passkey.VerifyOptions
 	if err := json.Decode(data, &opts); err != nil {
 		return err
 	}
@@ -92,7 +95,7 @@ func SignIn() error {
 		return err
 	}
 
-	status, _, err = post(PathVerify, []byte(assertion.RawResponse))
+	status, _, err = post(passkey.PathVerify, []byte(assertion.RawResponse))
 	if err != nil {
 		return err
 	}
@@ -106,7 +109,7 @@ func SignIn() error {
 // Enroll registers a passkey for the person signed in, on this device. The server
 // accepts it only on the local door (on the internet door it answers 404). Same
 // blocking rule as SignIn.
-func Enroll() error { return createPasskey(PathRegisterOptions, nil, PathRegister) }
+func Enroll() error { return createPasskey(passkey.PathRegisterOptions, nil, passkey.PathRegister) }
 
 // Setup creates the first administrator with the one-time code the server wrote in its log, enrolling their passkey
 // on this device. Same blocking rule as SignIn.
@@ -115,7 +118,7 @@ func Setup(code, name string) error {
 	if err := json.Encode(&auth.SetupData{Code: code, Name: name}, &body); err != nil {
 		return err
 	}
-	return createPasskey(PathSetupOptions, body, PathSetup)
+	return createPasskey(passkey.PathSetupOptions, body, passkey.PathSetup)
 }
 
 // createPasskey asks optionsPath for registration options, creates the credential and sends it to finishPath.
@@ -128,7 +131,7 @@ func createPasskey(optionsPath string, optionsBody []byte, finishPath string) er
 		return fmt.Err(errStatus, fmt.Convert(status).String())
 	}
 
-	var opts RegisterOptions
+	var opts passkey.RegisterOptions
 	if err := json.Decode(data, &opts); err != nil {
 		return err
 	}
@@ -175,14 +178,14 @@ const (
 	fieldSetupCode                = "code"
 )
 
-// EntryScreen is this mode's entry screen: the setup form while the server waits for its first administrator, the
-// passkey button otherwise. A passkey works at every door, so it is always open.
-func (k Mode) EntryScreen(d view.BrowserDeps) (view.Entry, bool, error) {
+// Screen is the passkey entry screen (a view.EntryScreen): the setup form while the server waits for its first
+// administrator, the passkey button otherwise. A passkey works at every door, so it is always open.
+func Screen(d view.BrowserDeps) (view.Entry, bool, error) {
 	status, body, err := getSetupState()
 	if err != nil {
 		return view.Entry{}, false, err
 	}
-	if status == 200 && string(body) == setupRequired {
+	if status == 200 && string(body) == auth.SetupRequired {
 		e, err := setupEntry(d)
 		return e, err == nil, err
 	}
@@ -237,7 +240,7 @@ func getSetupState() (int, []byte, error) {
 		err    error
 	}
 	ch := make(chan answer, 1)
-	fetch.Get(PathSetup).Send(func(resp *fetch.Response, err error) {
+	fetch.Get(passkey.PathSetup).Send(func(resp *fetch.Response, err error) {
 		if err != nil || resp == nil {
 			ch <- answer{err: err}
 			return
@@ -248,4 +251,4 @@ func getSetupState() (int, []byte, error) {
 	return a.status, a.body, a.err
 }
 
-var _ view.EntryScreen = Mode{}
+var _ view.EntryScreen = Screen
