@@ -19,7 +19,7 @@
 //	cd tests && go test -coverpkg=webtyp.com/auth/... ./...
 module webtyp.com/auth/tests
 
-go 1.26.8
+go 1.27.4
 
 replace webtyp.com/auth => ..
 
@@ -40,7 +40,7 @@ require (
 	webtyp.com/router v0.5.10
 	webtyp.com/securityevent v0.0.2
 	webtyp.com/server v0.2.130
-	webtyp.com/sitec v0.2.87
+	webtyp.com/sitec v0.2.109
 	webtyp.com/sqlite v0.3.36
 	webtyp.com/time v0.6.7
 	webtyp.com/unixid v0.3.1
@@ -60,14 +60,13 @@ require (
 	github.com/ncruces/go-strftime v1.0.0 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
 	github.com/smallstep/truststore v0.13.0 // indirect
-	github.com/tdewolff/minify/v2 v2.24.8 // indirect
-	github.com/tdewolff/parse/v2 v2.8.5 // indirect
+	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 	golang.org/x/crypto v0.58.0 // indirect
 	golang.org/x/image v0.45.0 // indirect
 	golang.org/x/mod v0.41.0 // indirect
 	golang.org/x/net v0.61.0 // indirect
 	golang.org/x/sync v0.24.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.43.0 // indirect
 	golang.org/x/tools v0.51.0 // indirect
 	howett.net/plist v1.0.1 // indirect
@@ -93,20 +92,22 @@ require (
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.1 // indirect
 	webtyp.com/font v0.0.5 // indirect
-	webtyp.com/html v0.0.33 // indirect
+	webtyp.com/goesm v0.1.0 // indirect
+	webtyp.com/html v0.0.34 // indirect
 	webtyp.com/icons v0.0.42 // indirect
 	webtyp.com/image v0.1.16 // indirect
 	webtyp.com/input v0.2.5 // indirect
-	webtyp.com/js v0.1.3 // indirect
+	webtyp.com/js v0.1.8 // indirect
 	webtyp.com/keyring v0.2.9 // indirect
 	webtyp.com/lang v0.1.22 // indirect
+	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/modfind v0.0.11 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/pwa v0.2.13 // indirect
+	webtyp.com/pwa v0.2.24 // indirect
 	webtyp.com/sqlt v0.0.17 // indirect
 	webtyp.com/storage v0.2.8 // indirect
 	webtyp.com/svg v0.3.43 // indirect
-	webtyp.com/tinygo v1.0.1 // indirect
+	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/webauthn v0.1.16 // indirect
 	webtyp.com/widget v0.6.52 // indirect
 )
