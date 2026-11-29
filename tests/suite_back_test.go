@@ -378,10 +378,3 @@ func testLAN(t *testing.T) {
 		t.Errorf("a RUT removed from the person must be refused")
 	}
 }
-
-func setupModule(t *testing.T) *authority.Module {
-	db := newTestDB(t)
-	m, _ := authority.New(db, auth.Config{IDs: testIDs, Events: &mockPublisher{}})
-	m.Enable(emailpassword.New(m, m, m.Ports().Report))
-	return m
-}

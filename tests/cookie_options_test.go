@@ -9,6 +9,7 @@ import (
 	"webtyp.com/auth/authority"
 	"webtyp.com/auth/session/cookie"
 	"webtyp.com/model"
+	"webtyp.com/router"
 	"webtyp.com/router/mock"
 )
 
@@ -106,8 +107,8 @@ func TestCookieOptions_Issue(t *testing.T) {
 	if !c.Secure {
 		t.Errorf("expected Secure to be true")
 	}
-	if c.SameSite != 3 { // router.SameSiteStrict = 3, but let's check properly if it fails
-		// I will check the raw value from mock Context
+	if c.SameSite != router.SameSiteStrict {
+		t.Errorf("SameSite = %v, want router.SameSiteStrict", c.SameSite)
 	}
 	if c.Path != "/" {
 		t.Errorf("expected Path to be /, got %s", c.Path)

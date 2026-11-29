@@ -25,7 +25,8 @@ var NoRoleSeesLessAndIsRefused = apptest.Story[Given]{
 		adminEntries := admin.Find(g.MenuEntry).Count()
 		g.AddPersonWithoutRole(admin, personRUT, personName)
 
-		person := signIn(app.NewSession(), g, personRUT)
+		person := enterApp(app.NewSession(), personRUT)
+		person.ExpectPageText(personName) // the shell loaded their session (a role-less user may have 0 menu entries)
 		if n := person.Find(g.MenuEntry).Count(); n >= adminEntries {
 			app.Fatalf("a person with no role sees %d menu entries, the administrator %d: want fewer", n, adminEntries)
 		}

@@ -36,8 +36,8 @@ func TestLocalSelector(t *testing.T) {
 	for _, info := range r.Routes() {
 		if _, ok := want[info.Path]; ok {
 			want[info.Path] = true
-			if info.Access != 2 { // AccessPublic = 2? check via IsPublic? use method
-				// mock RouteInfo AccessPublic is 2, but we check via Public
+			if !info.IsPublic() {
+				t.Errorf("%s: route is not public", info.Path)
 			}
 		}
 	}

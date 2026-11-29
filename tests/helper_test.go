@@ -82,52 +82,6 @@ func hasSecurityEvent(events []securityevent.Event, kind securityevent.Kind, rea
 	return false
 }
 
-type mockRoute struct {
-	authenticated bool
-	requiredRes   model.Resource
-	requiredAct   model.Action
-	acceptedArg   any
-	handler       router.HandlerFunc
-}
-
-func (r *mockRoute) Authenticated() router.Route {
-	r.authenticated = true
-	return r
-}
-
-func (r *mockRoute) Requires(res model.Resource, action model.Action) router.Route {
-	r.requiredRes = res
-	r.requiredAct = action
-	return r
-}
-
-func (r *mockRoute) Accepts(arg model.Fielder) router.Route {
-	r.acceptedArg = arg
-	return r
-}
-
-func (r *mockRoute) Public() router.Route {
-	return r
-}
-
-func (r *mockRoute) Describe(string) router.Route {
-	return r
-}
-
-type mockOpRegistry struct {
-	ops map[string]*mockRoute
-}
-
-func (reg *mockOpRegistry) Operation(name string, h router.HandlerFunc) router.Route {
-	r := &mockRoute{handler: h}
-	reg.ops[name] = r
-	return r
-}
-
-func (r *mockRoute) RequiresMFA() router.Route {
-	return r
-}
-
 var testPolicy = auth.SessionPolicy{Absolute: 3600, Assurance: model.AssuranceSingleFactor}
 
 // readMe reads the entity me through crud, signed in as userID ("" = no session), as the browser does.

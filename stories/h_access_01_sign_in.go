@@ -31,10 +31,16 @@ func setUpFirstAdmin(ses *apptest.Session, g Given) {
 	ses.Find(g.MenuEntry).ExpectAtLeast(1)
 }
 
-// signIn signs in with rut through the real form on the session's machine, until the menu shows.
-func signIn(ses *apptest.Session, g Given, rut string) *apptest.Session {
+// enterApp signs in with rut through the real form on the session's machine and waits for the login form to close.
+func enterApp(ses *apptest.Session, rut string) *apptest.Session {
 	ses.OpenHome().FillField(fieldCode, rut).Submit()
 	ses.FindField(fieldCode).ExpectGone()
+	return ses
+}
+
+// signIn signs in with rut through the real form on the session's machine, until the menu shows.
+func signIn(ses *apptest.Session, g Given, rut string) *apptest.Session {
+	enterApp(ses, rut)
 	ses.Find(g.MenuEntry).ExpectAtLeast(1)
 	return ses
 }
