@@ -93,7 +93,7 @@ require (
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.1 // indirect
 	webtyp.com/font v0.0.5 // indirect
-	webtyp.com/goesm v0.1.2 // indirect
+	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/html v0.0.34 // indirect
 	webtyp.com/icons v0.0.42 // indirect
 	webtyp.com/image v0.1.16 // indirect
