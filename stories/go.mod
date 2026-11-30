@@ -3,7 +3,7 @@ module webtyp.com/auth/stories
 go 1.27.4
 
 require (
-	webtyp.com/apptest v0.0.5
+	webtyp.com/apptest v0.0.6
 	webtyp.com/widget v0.6.54
 )
 
