@@ -37,7 +37,7 @@ require (
 	webtyp.com/jwt v0.1.29
 	webtyp.com/model v0.2.26
 	webtyp.com/orm v0.12.42
-	webtyp.com/router v0.5.10
+	webtyp.com/router v0.5.11
 	webtyp.com/securityevent v0.0.2
 	webtyp.com/server v0.2.130
 	webtyp.com/sitec v0.2.112
