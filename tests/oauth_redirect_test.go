@@ -40,7 +40,7 @@ func TestOAuthRedirectURI_AllowedOverridesAfterLogin(t *testing.T) {
 		t.Fatal(err)
 	}
 	prov := &googlemock.MockProvider{User: auth.OAuthUserInfo{ID: "g1", Email: "u@test.com", Name: "U"}}
-	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{prov},
+	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{prov}, oauth2.WithSignUp(),
 		oauth2.WithAfterLogin("/"),
 		oauth2.WithRedirectValidator(isVeltyCl),
 	))
@@ -67,6 +67,9 @@ func TestOAuthRedirectURI_AllowedOverridesAfterLogin(t *testing.T) {
 	if nonceCookie, ok := start.Cookie("oauth_nonce"); ok {
 		callback.SetCookie(nonceCookie)
 	}
+	if pk, ok := start.Cookie("oauth_pkce"); ok {
+		callback.SetCookie(pk)
+	}
 	r.Invoke("GET", "/oauth/callback/google", callback)
 
 	if callback.Status != 302 {
@@ -91,7 +94,7 @@ func TestOAuthRedirectURI_DisallowedFallsBackToAfterLogin(t *testing.T) {
 		t.Fatal(err)
 	}
 	prov := &googlemock.MockProvider{User: auth.OAuthUserInfo{ID: "g1", Email: "u@test.com", Name: "U"}}
-	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{prov},
+	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{prov}, oauth2.WithSignUp(),
 		oauth2.WithAfterLogin("/home"),
 		oauth2.WithRedirectValidator(isVeltyCl),
 	))
@@ -108,6 +111,9 @@ func TestOAuthRedirectURI_DisallowedFallsBackToAfterLogin(t *testing.T) {
 	callback := &mock.Context{InPath: start.GetHeader("Location")}
 	if nonceCookie, ok := start.Cookie("oauth_nonce"); ok {
 		callback.SetCookie(nonceCookie)
+	}
+	if pk, ok := start.Cookie("oauth_pkce"); ok {
+		callback.SetCookie(pk)
 	}
 	r.Invoke("GET", "/oauth/callback/google", callback)
 
@@ -127,7 +133,7 @@ func TestOAuthRedirectURI_NoValidatorIgnoresParam(t *testing.T) {
 		t.Fatal(err)
 	}
 	prov := &googlemock.MockProvider{User: auth.OAuthUserInfo{ID: "g1", Email: "u@test.com", Name: "U"}}
-	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{prov})) // no WithRedirectValidator
+	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{prov}, oauth2.WithSignUp())) // no WithRedirectValidator
 
 	r := &mock.Router{}
 	m.MountAPI(r)
@@ -141,6 +147,9 @@ func TestOAuthRedirectURI_NoValidatorIgnoresParam(t *testing.T) {
 	callback := &mock.Context{InPath: start.GetHeader("Location")}
 	if nonceCookie, ok := start.Cookie("oauth_nonce"); ok {
 		callback.SetCookie(nonceCookie)
+	}
+	if pk, ok := start.Cookie("oauth_pkce"); ok {
+		callback.SetCookie(pk)
 	}
 	r.Invoke("GET", "/oauth/callback/google", callback)
 	if got := callback.GetHeader("Location"); got != auth.PathAfterLogin {
@@ -161,7 +170,7 @@ func TestOAuthReadsEncodedRedirectURI(t *testing.T) {
 		t.Fatal(err)
 	}
 	prov := &googlemock.MockProvider{User: auth.OAuthUserInfo{ID: "g1", Email: "u@test.com", Name: "U"}}
-	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{prov},
+	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{prov}, oauth2.WithSignUp(),
 		oauth2.WithRedirectValidator(isVeltyCl),
 	))
 
@@ -188,7 +197,7 @@ func TestOAuthCallbackReadsStateAndCodeThroughRouterQueryParam(t *testing.T) {
 		t.Fatal(err)
 	}
 	prov := &googlemock.MockProvider{User: auth.OAuthUserInfo{ID: "g1", Email: "u@test.com", Name: "U"}}
-	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{prov}))
+	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{prov}, oauth2.WithSignUp()))
 
 	r := &mock.Router{}
 	m.MountAPI(r)
@@ -203,6 +212,9 @@ func TestOAuthCallbackReadsStateAndCodeThroughRouterQueryParam(t *testing.T) {
 	callback := &mock.Context{InPath: location + "&extra=1"}
 	if nonceCookie, ok := start.Cookie("oauth_nonce"); ok {
 		callback.SetCookie(nonceCookie)
+	}
+	if pk, ok := start.Cookie("oauth_pkce"); ok {
+		callback.SetCookie(pk)
 	}
 	r.Invoke("GET", "/oauth/callback/google", callback)
 

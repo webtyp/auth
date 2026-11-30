@@ -250,7 +250,7 @@ func TestCoverage_OAuth2(t *testing.T) {
 	}
 
 	r := &mock.Router{}
-	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{mockP}, oauth2.WithAfterLogin("/custom_after")))
+	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{mockP}, oauth2.WithAfterLogin("/custom_after"), oauth2.WithSignUp()))
 	m.MountAPI(r)
 
 	t.Run("Replay state token error", func(t *testing.T) {
@@ -267,6 +267,9 @@ func TestCoverage_OAuth2(t *testing.T) {
 		if nonceCookie, ok := ctxBegin.Cookie("oauth_nonce"); ok {
 			ctxCallback1.SetCookie(nonceCookie)
 		}
+		if pk, ok := ctxBegin.Cookie("oauth_pkce"); ok {
+			ctxCallback1.SetCookie(pk)
+		}
 		r.Invoke("GET", "/oauth/callback/covmock", ctxCallback1)
 		if ctxCallback1.Status != 302 {
 			t.Fatalf("first callback failed: %d", ctxCallback1.Status)
@@ -279,6 +282,9 @@ func TestCoverage_OAuth2(t *testing.T) {
 		}
 		if nonceCookie, ok := ctxBegin.Cookie("oauth_nonce"); ok {
 			ctxCallback2.SetCookie(nonceCookie)
+		}
+		if pk, ok := ctxBegin.Cookie("oauth_pkce"); ok {
+			ctxCallback2.SetCookie(pk)
 		}
 		r.Invoke("GET", "/oauth/callback/covmock", ctxCallback2)
 		if ctxCallback2.Status != 401 {
@@ -314,6 +320,9 @@ func TestCoverage_OAuth2(t *testing.T) {
 		}
 		if nonceCookie, ok := ctxBegin.Cookie("oauth_nonce"); ok {
 			ctxCallback.SetCookie(nonceCookie)
+		}
+		if pk, ok := ctxBegin.Cookie("oauth_pkce"); ok {
+			ctxCallback.SetCookie(pk)
 		}
 		r.Invoke("GET", "/oauth/callback/covmock2", ctxCallback)
 		if ctxCallback.Status != 302 {

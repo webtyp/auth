@@ -46,7 +46,7 @@ Rules:
   `GrantList`. It holds nothing of the server, so `appkit/browser` imports it instead of `authority` (whose sessions,
   middleware and `crypto/hmac` would otherwise reach `script.js`). `me.ModuleName` equals `authority.Definition.Name`,
   checked by `TestMe_ModuleNameIsAuthoritysName`.
-- `oauth2`: OAuth authorization-code flow (begin/callback, state handling).
+- `oauth2`: OAuth authorization-code flow (begin/callback, state + nonce cookie, PKCE S256 with the verifier in an `HttpOnly` cookie). Only people the app already has sign in; `oauth2.WithSignUp()` lets a new provider account create its user. A verified e-mail links to the existing user of that e-mail; an unverified one never does.
 - `oauth2/provider/*`: concrete Google and Microsoft protocol adapters.
 - `session/cookie`: the session transport (opaque cookie, per-row `SessionPolicy`).
 - `passkey`: WebAuthn authenticator; a verified assertion issues the step-up session. The step-up session exists by default (cookie `__Host-stepup`, same lifetimes as the main one, `AssuranceMultiFactor`) and `SetStepUpStrategy` only changes it.
@@ -103,15 +103,16 @@ sequenceDiagram
     participant Prov as Proveedor OAuth
 
     Browser->>App: GET /oauth/google
-    App->>App: Genera state + nonce con CSPRNG (32 bytes)
+    App->>App: Genera state + nonce con CSPRNG (32 bytes) y el verificador PKCE (32 bytes)
     App->>DB: Guarda state y HMAC-SHA256(state, nonce)
-    App-->>Browser: 302 a Proveedor + Cookie oauth_nonce (SameSite=Lax)
+    App-->>Browser: 302 a Proveedor con code_challenge=S256(verificador) + Cookies oauth_nonce y oauth_pkce (SameSite=Lax)
     Browser->>Prov: Autenticación en Proveedor
     Prov-->>Browser: 302 a /oauth/callback/google?state=...&code=...
-    Browser->>App: GET /oauth/callback/google?state=...&code=... + Cookie oauth_nonce
+    Browser->>App: GET /oauth/callback/google?state=...&code=... + Cookies oauth_nonce y oauth_pkce
     App->>DB: Busca state, borra fila inmediatamente (single-use)
     App->>App: Verifica provider + HMAC(state, nonce) en tiempo constante
-    App->>Prov: ExchangeCode(code) + GetUserInfo(token)
+    App->>Prov: ExchangeCode(code, verificador) + GetUserInfo(token)
+    App->>App: Identidad vinculada, o correo verificado de un usuario que existe; si no, solo con WithSignUp crea el usuario
     App-->>Browser: 302 Post-login + Cookie de sesión
 ```
 

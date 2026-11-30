@@ -19,6 +19,9 @@ type Authenticator struct {
 	// behavior before this option existed. Never wire redirect_uri without
 	// one — an unchecked redirect target is an open-redirect vulnerability.
 	isAllowedRedirect func(string) bool
+	// signUp lets a sign-in with no account create one (WithSignUp). Off by default: only a person
+	// the app already has (created or invited) signs in, never any account of the provider.
+	signUp bool
 }
 
 type Option func(*Authenticator)
@@ -34,6 +37,13 @@ func WithRedirectValidator(fn func(string) bool) Option {
 	return func(a *Authenticator) { a.isAllowedRedirect = fn }
 }
 
+// WithSignUp lets a person with no account create one by signing in with the provider. Without it
+// only people the app already has sign in: an open sign-up hands a session to any account of the
+// provider.
+//
+//	oauth2.New(store, states, sessions, report, providers, oauth2.WithSignUp())
+func WithSignUp() Option { return func(a *Authenticator) { a.signUp = true } }
+
 func New(store auth.IdentityStore, states auth.StateStore, sessions auth.SessionIssuer, report securityevent.Reporter, providers []auth.OAuthProvider, opts ...Option) *Authenticator {
 	a := &Authenticator{store: store, states: states, sessions: sessions, report: report, providers: providers}
 	for _, opt := range opts {
@@ -44,6 +54,12 @@ func New(store auth.IdentityStore, states auth.StateStore, sessions auth.Session
 
 // reasonEmailTaken: the provider's e-mail already belongs to a user who did not link this provider.
 const reasonEmailTaken securityevent.Reason = "e-mail of another account"
+
+// reasonNoAccount: nobody in the app has this provider account or its verified e-mail, and sign-up is off.
+const reasonNoAccount securityevent.Reason = "no account and sign-up is off"
+
+// reasonNoVerifier: the callback arrived without the PKCE verifier cookie its flow set.
+const reasonNoVerifier securityevent.Reason = "no PKCE verifier"
 
 func (a *Authenticator) Name() string { return "oauth2" }
 
@@ -92,8 +108,17 @@ func (a *Authenticator) Mount(r router.Router) {
 				ctx.WriteStatus(500)
 				return
 			}
+			verifier, challenge, err := newPKCE()
+			if err != nil {
+				ctx.WriteStatus(500)
+				return
+			}
 			ctx.SetCookie(router.Cookie{
 				Name: oauthNonceCookie, Value: nonce, HttpOnly: true, Secure: true,
+				SameSite: router.SameSiteLax, MaxAge: oauthCookieMaxAge, Path: "/",
+			})
+			ctx.SetCookie(router.Cookie{
+				Name: oauthPKCECookie, Value: verifier, HttpOnly: true, Secure: true,
 				SameSite: router.SameSiteLax, MaxAge: oauthCookieMaxAge, Path: "/",
 			})
 			if a.isAllowedRedirect != nil {
@@ -104,7 +129,7 @@ func (a *Authenticator) Mount(r router.Router) {
 					})
 				}
 			}
-			ctx.SetHeader("Location", p.AuthCodeURL(state))
+			ctx.SetHeader("Location", p.AuthCodeURL(state, challenge))
 			ctx.WriteStatus(302)
 		}).Public()
 
@@ -121,6 +146,14 @@ func (a *Authenticator) Mount(r router.Router) {
 				Name: oauthNonceCookie, Value: "", HttpOnly: true, Secure: true,
 				SameSite: router.SameSiteLax, MaxAge: -1, Path: "/",
 			})
+			var verifier string
+			if c, ok := ctx.Cookie(oauthPKCECookie); ok {
+				verifier = c.Value
+			}
+			ctx.SetCookie(router.Cookie{
+				Name: oauthPKCECookie, Value: "", HttpOnly: true, Secure: true,
+				SameSite: router.SameSiteLax, MaxAge: -1, Path: "/",
+			})
 
 			if err := a.states.ConsumeState(state, nonce, providerName); err != nil {
 				ctx.WriteStatus(401)
@@ -132,7 +165,13 @@ func (a *Authenticator) Mount(r router.Router) {
 				ctx.WriteStatus(500)
 				return
 			}
-			token, err := prov.ExchangeCode(code)
+			if verifier == "" {
+				_ = a.report.Report(securityevent.Event{Kind: securityevent.LoginFailed, Mode: providerName, Reason: reasonNoVerifier})
+				ctx.WriteStatus(401)
+				ctx.Write([]byte(bodyOAuthFailed))
+				return
+			}
+			token, err := prov.ExchangeCode(code, verifier)
 			if err != nil {
 				ctx.WriteStatus(401)
 				ctx.Write([]byte(bodyOAuthFailed))
@@ -152,19 +191,23 @@ func (a *Authenticator) Mount(r router.Router) {
 					ctx.WriteStatus(500)
 					return
 				}
+			} else if existing, err := a.store.UserByEmail(info.Email); err == nil && info.EmailVerified {
+				u = existing
+				_ = a.store.UpsertIdentity(u.Id, providerName, info.ID, info.Email)
+			} else if !a.signUp {
+				// Report fails only for a Reporter not made with securityevent.New.
+				_ = a.report.Report(securityevent.Event{Kind: securityevent.LoginFailed, Mode: providerName, Reason: reasonNoAccount})
+				ctx.WriteStatus(401)
+				ctx.Write([]byte(bodyOAuthFailed))
+				return
 			} else if info.EmailVerified {
-				if existing, err := a.store.UserByEmail(info.Email); err == nil {
-					u = existing
-					_ = a.store.UpsertIdentity(u.Id, providerName, info.ID, info.Email)
-				} else {
-					created, err := a.store.CreateUser(info.Email, info.Name, "")
-					if err != nil {
-						ctx.WriteStatus(500)
-						return
-					}
-					u = created
-					_ = a.store.UpsertIdentity(u.Id, providerName, info.ID, info.Email)
+				created, err := a.store.CreateUser(info.Email, info.Name, "")
+				if err != nil {
+					ctx.WriteStatus(500)
+					return
 				}
+				u = created
+				_ = a.store.UpsertIdentity(u.Id, providerName, info.ID, info.Email)
 			} else {
 				if _, err := a.store.UserByEmail(info.Email); err == nil {
 					// Report fails only for a Reporter not made with securityevent.New.

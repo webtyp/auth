@@ -38,12 +38,12 @@ func (p *MicrosoftProvider) config() auth.OAuthConfig {
 	}
 }
 
-func (p *MicrosoftProvider) AuthCodeURL(state string) string {
-	return oauth2.AuthCodeURL(p.config(), state)
+func (p *MicrosoftProvider) AuthCodeURL(state, challenge string) string {
+	return oauth2.AuthCodeURL(p.config(), state, challenge)
 }
 
-func (p *MicrosoftProvider) ExchangeCode(code string) (auth.OAuthToken, error) {
-	return oauth2.ExchangeCode(p.config(), code)
+func (p *MicrosoftProvider) ExchangeCode(code, verifier string) (auth.OAuthToken, error) {
+	return oauth2.ExchangeCode(p.config(), code, verifier)
 }
 
 type msData struct {

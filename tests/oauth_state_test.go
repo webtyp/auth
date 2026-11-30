@@ -40,7 +40,7 @@ func setupOAuthTestModule(t *testing.T) (*authority.Module, *mockPublisher, *moc
 		ExchangeCodeVal: auth.OAuthToken{AccessToken: "mocktoken"},
 		UserInfoVal:     auth.OAuthUserInfo{ID: "mockid", Email: "mock@example.com", Name: "Mock User", EmailVerified: true},
 	}
-	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{mockP}))
+	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{mockP}, oauth2.WithSignUp()))
 
 	r := &mock.Router{}
 	m.MountAPI(r)
@@ -104,6 +104,9 @@ func TestOAuthStateIsSingleUse(t *testing.T) {
 	// First callback attempt -> Success
 	ctxCallback1 := &mock.Context{InMethod: "GET", InPath: "/oauth/callback/google?state=" + state + "&code=mockcode"}
 	ctxCallback1.SetCookie(cookie)
+	if pk, ok := ctxBegin.Cookie("oauth_pkce"); ok {
+		ctxCallback1.SetCookie(pk)
+	}
 	r.Invoke("GET", "/oauth/callback/google", ctxCallback1)
 	if ctxCallback1.Status != 302 {
 		t.Fatalf("first callback failed with status %d", ctxCallback1.Status)

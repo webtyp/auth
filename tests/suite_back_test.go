@@ -222,8 +222,8 @@ type MockProvider struct {
 }
 
 func (m *MockProvider) Name() string                    { return m.NameVal }
-func (m *MockProvider) AuthCodeURL(state string) string { return "http://mock/" + state }
-func (m *MockProvider) ExchangeCode(code string) (auth.OAuthToken, error) {
+func (m *MockProvider) AuthCodeURL(state, _ string) string { return "http://mock/" + state }
+func (m *MockProvider) ExchangeCode(code, _ string) (auth.OAuthToken, error) {
 	return m.ExchangeCodeVal, nil
 }
 func (m *MockProvider) GetUserInfo(token auth.OAuthToken) (auth.OAuthUserInfo, error) {
@@ -243,7 +243,7 @@ func testOAuth(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{mockP}))
+	m.Enable(oauth2.New(m, m, m, m.Ports().Report, []auth.OAuthProvider{mockP}, oauth2.WithSignUp()))
 
 	r := &mock.Router{}
 	m.MountAPI(r)
@@ -270,6 +270,9 @@ func testOAuth(t *testing.T) {
 	}
 	if c, ok := ctxBegin.Cookie("oauth_nonce"); ok {
 		ctxCallback.SetCookie(c)
+	}
+	if pk, ok := ctxBegin.Cookie("oauth_pkce"); ok {
+		ctxCallback.SetCookie(pk)
 	}
 	r.Invoke("GET", "/oauth/callback/mock", ctxCallback)
 	if ctxCallback.Status != 302 {
@@ -303,6 +306,9 @@ func testOAuth(t *testing.T) {
 	}
 	if c, ok := ctxBegin2.Cookie("oauth_nonce"); ok {
 		ctxCallback2.SetCookie(c)
+	}
+	if pk, ok := ctxBegin2.Cookie("oauth_pkce"); ok {
+		ctxCallback2.SetCookie(pk)
 	}
 	r.Invoke("GET", "/oauth/callback/mock", ctxCallback2)
 	if ctxCallback2.Status != 302 {

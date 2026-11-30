@@ -24,8 +24,8 @@ type FailingProvider struct {
 }
 
 func (p *FailingProvider) Name() string                    { return p.NameVal }
-func (p *FailingProvider) AuthCodeURL(state string) string { return "http://mock/" + state }
-func (p *FailingProvider) ExchangeCode(code string) (auth.OAuthToken, error) {
+func (p *FailingProvider) AuthCodeURL(state, _ string) string { return "http://mock/" + state }
+func (p *FailingProvider) ExchangeCode(code, _ string) (auth.OAuthToken, error) {
 	if p.ExchangeErr != nil {
 		return auth.OAuthToken{}, p.ExchangeErr
 	}
@@ -80,6 +80,9 @@ func TestCallbackNeverLeaksProviderError(t *testing.T) {
 	if nc, ok := ctxBegin1.Cookie("oauth_nonce"); ok {
 		ctxCallback1.SetCookie(nc)
 	}
+	if pk, ok := ctxBegin1.Cookie("oauth_pkce"); ok {
+		ctxCallback1.SetCookie(pk)
+	}
 	r.Invoke("GET", "/oauth/callback/fail_exchange", ctxCallback1)
 
 	if ctxCallback1.Status != 401 {
@@ -102,6 +105,9 @@ func TestCallbackNeverLeaksProviderError(t *testing.T) {
 	ctxCallback2 := &mock.Context{InMethod: "GET", InPath: "/oauth/callback/fail_userinfo?state=" + state2 + "&code=code"}
 	if nc, ok := ctxBegin2.Cookie("oauth_nonce"); ok {
 		ctxCallback2.SetCookie(nc)
+	}
+	if pk, ok := ctxBegin2.Cookie("oauth_pkce"); ok {
+		ctxCallback2.SetCookie(pk)
 	}
 	r.Invoke("GET", "/oauth/callback/fail_userinfo", ctxCallback2)
 

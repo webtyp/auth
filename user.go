@@ -108,8 +108,10 @@ type OAuthConfig struct {
 
 type OAuthProvider interface {
 	Name() string
-	AuthCodeURL(state string) string
-	ExchangeCode(code string) (OAuthToken, error)
+	// AuthCodeURL is where the browser signs in; challenge is the PKCE S256 challenge of this flow.
+	AuthCodeURL(state, challenge string) string
+	// ExchangeCode trades the code for a token, proving the flow with its PKCE verifier.
+	ExchangeCode(code, verifier string) (OAuthToken, error)
 	GetUserInfo(token OAuthToken) (OAuthUserInfo, error)
 }
 

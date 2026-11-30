@@ -38,12 +38,12 @@ func (p *GoogleProvider) config() auth.OAuthConfig {
 	}
 }
 
-func (p *GoogleProvider) AuthCodeURL(state string) string {
-	return oauth2.AuthCodeURL(p.config(), state)
+func (p *GoogleProvider) AuthCodeURL(state, challenge string) string {
+	return oauth2.AuthCodeURL(p.config(), state, challenge)
 }
 
-func (p *GoogleProvider) ExchangeCode(code string) (auth.OAuthToken, error) {
-	return oauth2.ExchangeCode(p.config(), code)
+func (p *GoogleProvider) ExchangeCode(code, verifier string) (auth.OAuthToken, error) {
+	return oauth2.ExchangeCode(p.config(), code, verifier)
 }
 
 type googleData struct {

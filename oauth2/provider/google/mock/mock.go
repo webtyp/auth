@@ -24,11 +24,11 @@ func (m *MockProvider) Name() string {
 // AuthCodeURL devuelve directamente la URL de callback con state y code mock.
 // El navegador sigue el 302 de /oauth/google y cae inmediatamente en
 // /oauth/callback/google?state=...&code=mockcode, sin salir a Google.
-func (m *MockProvider) AuthCodeURL(state string) string {
+func (m *MockProvider) AuthCodeURL(state, _ string) string {
 	return auth.PathOAuthCallback(google.ProviderName) + "?state=" + state + "&code=mockcode"
 }
 
-func (m *MockProvider) ExchangeCode(code string) (auth.OAuthToken, error) {
+func (m *MockProvider) ExchangeCode(code, _ string) (auth.OAuthToken, error) {
 	return auth.OAuthToken{
 		AccessToken: "mock_access_" + code,
 		TokenType:   "Bearer",

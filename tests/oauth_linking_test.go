@@ -66,6 +66,9 @@ func TestUnverifiedEmailDoesNotLinkExistingAccount(t *testing.T) {
 	if nonceCookie, ok := ctxBegin.Cookie("oauth_nonce"); ok {
 		ctxCallback.SetCookie(nonceCookie)
 	}
+	if pk, ok := ctxBegin.Cookie("oauth_pkce"); ok {
+		ctxCallback.SetCookie(pk)
+	}
 	r.Invoke("GET", "/oauth/callback/unverified_provider", ctxCallback)
 
 	if ctxCallback.Status != 401 {
@@ -140,6 +143,9 @@ func TestVerifiedEmailLinksExistingAccount(t *testing.T) {
 	}
 	if nonceCookie, ok := ctxBegin.Cookie("oauth_nonce"); ok {
 		ctxCallback.SetCookie(nonceCookie)
+	}
+	if pk, ok := ctxBegin.Cookie("oauth_pkce"); ok {
+		ctxCallback.SetCookie(pk)
 	}
 	r.Invoke("GET", "/oauth/callback/verified_provider", ctxCallback)
 
