@@ -20,7 +20,12 @@ type Given struct {
 	AddPersonWithoutRole func(admin *apptest.Session, rut, name string)
 	// AdminOnlyRead is a GET path only an administrator may read (mjosefa-cms: the staff list operation).
 	AdminOnlyRead string
+	// SignedInRead is a GET path any signed-in person may read: the crud read me (rpc.DefaultPrefix + "/user/me").
+	SignedInRead string
+	// DeactivatePerson takes away, from the administrator's session, the right of the person named name to work in the
+	// app, on the screen where the app does it (mjosefa-cms: staff_manager/stories.DeactivateProfessional, «Activo» off).
+	DeactivatePerson func(admin *apptest.Session, name string)
 }
 
 // All are the access stories, in id order.
-var All = apptest.Stories[Given]{SignInWithRUTSeesMenu, UnregisteredDeviceCannotSignIn, NoRoleSeesLessAndIsRefused}
+var All = apptest.Stories[Given]{SignInWithRUTSeesMenu, UnregisteredDeviceCannotSignIn, NoRoleSeesLessAndIsRefused, DeactivatedPersonIsSignedOut}

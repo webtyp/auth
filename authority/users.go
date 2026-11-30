@@ -18,7 +18,7 @@ func createUser(db *orm.DB, ids model.IDGenerator, email, name, phone string) (a
 		Email:     email,
 		Name:      name,
 		Phone:     phone,
-		Status:    "active",
+		Status:    auth.StatusActive,
 		CreatedAt: now,
 	}
 
@@ -113,7 +113,7 @@ func suspendUser(db *orm.DB, cache *userCache, id string) error {
 		return auth.ErrNotFound
 	}
 	u := results[0]
-	u.Status = "suspended"
+	u.Status = auth.StatusSuspended
 	return db.Update(u, orm.Eq(User_.Id, u.Id))
 }
 
@@ -127,7 +127,7 @@ func reactivateUser(db *orm.DB, cache *userCache, id string) error {
 		return auth.ErrNotFound
 	}
 	u := results[0]
-	u.Status = "active"
+	u.Status = auth.StatusActive
 	return db.Update(u, orm.Eq(User_.Id, u.Id))
 }
 

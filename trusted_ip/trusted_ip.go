@@ -28,7 +28,6 @@ const (
 const (
 	reasonInvalidRUT    securityevent.Reason = "invalid RUT format"
 	reasonUnknownRUT    securityevent.Reason = "unknown RUT"
-	reasonInactive      securityevent.Reason = "inactive account"
 	reasonUntrusted     securityevent.Reason = "device not trusted"
 	reasonAdminRegistry securityevent.Reason = "administrators could not be read"
 )
@@ -165,13 +164,6 @@ func (a *Authenticator) Login(ctx router.Context, body []byte) (string, error) {
 		}
 		return "", loginFailure{status: 401, body: auth.ErrInvalidCredentials.Error()}
 	}
-	if u.Status != "active" {
-		a.reportEvent(securityevent.Event{Kind: securityevent.LoginFailed, UserID: u.Id, IP: ip, Reason: reasonInactive})
-		if a.rateLimit != nil {
-			a.rateLimit.Fail(ip)
-		}
-		return "", loginFailure{status: 401, body: auth.ErrInvalidCredentials.Error()}
-	}
 	if !a.trusted.IsTrustedIP(u.Id, ip) {
 		a.reportEvent(securityevent.Event{Kind: securityevent.LoginFailed, UserID: u.Id, IP: ip, Reason: reasonUntrusted})
 		if a.rateLimit != nil {
@@ -207,7 +199,7 @@ func (a *Authenticator) Mount(r router.Router) {
 			return
 		}
 		if err := a.sessions.IssueSession(ctx, userID); err != nil {
-			ctx.WriteStatus(500)
+			auth.WriteIssueError(ctx, err)
 			return
 		}
 		a.reportEvent(securityevent.Event{Kind: securityevent.LoginSucceeded, UserID: userID, IP: auth.ClientIP(ctx, a.trustProxy)})

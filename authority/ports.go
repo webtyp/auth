@@ -132,7 +132,7 @@ func (m *Module) GetOrCreateSubject(id user.SubjectID, email, name, avatar strin
 		Email:     email,
 		Name:      name,
 		Avatar:    avatar,
-		Status:    "active",
+		Status:    auth.StatusActive,
 		CreatedAt: now,
 	}
 	if err := m.db.Create(&newUser); err != nil {

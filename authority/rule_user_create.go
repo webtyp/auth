@@ -20,7 +20,7 @@ func (p *User) Create(a crud.CurrentUser, tx crud.Tx, m *Module) (crud.RuleAnswe
 			return crud.RuleAnswer{}, &model.FieldError{Field: "email", Err: auth.ErrEmailTaken}
 		}
 	}
-	p.Status = "active"
+	p.Status = auth.StatusActive
 	p.CreatedAt = time.NowUnix()
 	return crud.ApplyAndPublish(), nil
 }

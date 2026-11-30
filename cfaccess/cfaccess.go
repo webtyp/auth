@@ -25,7 +25,6 @@ const (
 	ErrMsgNilKeySource     = "cfaccess: keys source required"
 	ErrMsgNilIdentityStore = "cfaccess: store required"
 
-	statusActive  = "active" // auth.User.Status of an enabled account (same literal authority writes)
 	pathSeparator = "/"
 )
 
@@ -139,7 +138,7 @@ func (a *Authenticator) IdentifyRequest(ctx router.Context) (auth.Principal, boo
 		return a.reject(email, reasonUnknownEmail)
 	}
 	u, err := a.store.UserByID(userID)
-	if err != nil || u.Status != statusActive {
+	if err != nil || u.Status != auth.StatusActive {
 		return a.reject(userID, reasonInactive)
 	}
 	return auth.Principal{UserID: u.Id, Assurance: model.AssuranceSingleFactor}, true

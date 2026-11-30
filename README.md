@@ -181,7 +181,7 @@ The value must be the **exact JSON body** that the login form POSTs:
 - For `trusted_ip`: `DEV_AUTOLOGIN={"code":"12345678-5"}`
 - For `email_password`: `DEV_AUTOLOGIN={"email":"admin@example.com","password":"secretpassword"}`
 
-The auto-login goes through the exact same validation path as a normal POST request (including IP allowlists, active account status, and rate limits). If logging in from that machine would fail, auto-login fails too.
+The auto-login goes through the exact same validation path as a normal POST request (including IP allowlists, rate limits, and authority's refusal to issue a session to a user who is not active). If logging in from that machine would fail, auto-login fails too.
 
 Once rejected, auto-login latches off in that process to prevent rate limit starvation; to retry, restart the server. To view the actual login form, clear the variable and restart the server.
 

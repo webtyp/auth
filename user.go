@@ -426,6 +426,25 @@ func PathOAuthCallback(provider string) string {
 
 // User is the contract's view of a user: what the identity ports hand to callers. The module stores it as
 // authority.User (a model it mounts through crud) and converts at the port.
+// The values of User.Status. Only authority writes them; a session is issued only to a StatusActive user.
+const (
+	StatusActive    = "active"
+	StatusSuspended = "suspended"
+)
+
+// WriteIssueError answers a failed IssueSession/IssueStepUpSession: a user who is not active (ErrSuspended) gets the
+// same 401 as any refused sign-in, never a hint that the account exists; anything else is a 500.
+//
+//	if err := a.sessions.IssueSession(ctx, userID); err != nil { auth.WriteIssueError(ctx, err); return }
+func WriteIssueError(ctx router.Context, err error) {
+	if err == ErrSuspended {
+		ctx.WriteStatus(401)
+		ctx.Write([]byte(ErrInvalidCredentials.Error()))
+		return
+	}
+	ctx.WriteStatus(500)
+}
+
 type User struct {
 	Id        string
 	Email     string

@@ -207,7 +207,7 @@ func (m *Module) completeVerify(ctx router.Context, cred *PasskeyCredential, cha
 		return
 	}
 	if err := m.sessions.IssueStepUpSession(ctx, cred.UserId); err != nil {
-		ctx.WriteStatus(500)
+		auth.WriteIssueError(ctx, err)
 		return
 	}
 	if m.limiter != nil {

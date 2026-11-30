@@ -37,10 +37,12 @@ Rules:
 - `authority`: concrete `Module` implementing the ports; knows no mode. Owns the data models (`user`, `session`,
   `identity`, `oauth_state` tables), mounts `user` and `me` through `crud` (`me.MeModel` is declared in `auth/me` and
   answered by the function `readMe`), serves sign-out, gives the modes their `Ports()`, and the session cache. The
-  browser never imports it. The session cache
-  is strictly read-through (`GetSession` loads on miss) and is intentionally not
-  pre-warmed on module construction to avoid costly table scans in short-lived isolate
-  environments. Schema DDL is reconciled explicitly via `authority.Migrate` at deploy
+  browser never imports it. **A session is issued only to an active user**: `CreateSession` is the one place every
+  mode gets its session from, and it answers `auth.ErrSuspended` for a user whose `Status` is not `auth.StatusActive`
+  (modes answer it with `auth.WriteIssueError`: the same 401 as any refused sign-in). `SuspendUser` also deletes every
+  session of the user. The session and user caches are read-through (`GetSession` loads on miss), never pre-warmed
+  (no table scans in short-lived isolates), and an entry is trusted for `cacheTTL` (60 s): with several instances a
+  session ended or a user suspended in one stops working in the others within a minute, without a read per request. Schema DDL is reconciled explicitly via `authority.Migrate` at deploy
   time; `New` assumes the schema already exists and performs no database queries.
 - `me`: who the caller is, as the browser reads it — `MeModel`, `Me`, `Read(caller, done)`, `SignOut(done)` and
   `GrantList`. It holds nothing of the server, so `appkit/browser` imports it instead of `authority` (whose sessions,

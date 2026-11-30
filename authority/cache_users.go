@@ -4,6 +4,7 @@ import (
 	"sync"
 
 	"webtyp.com/auth"
+	"webtyp.com/time"
 )
 
 const maxCacheUsers = 1000
@@ -11,6 +12,7 @@ const maxCacheUsers = 1000
 type userCacheItem struct {
 	key string
 	val *auth.User
+	at  time.Unix // older than cacheTTL → read the table again (a user suspended in another instance)
 }
 
 type userCache struct {
@@ -27,8 +29,12 @@ func newUserCache() *userCache {
 func (c *userCache) Get(id string) (*auth.User, bool) {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
+	now := time.NowUnix()
 	for _, item := range c.items {
 		if item.key == id {
+			if now-item.at >= cacheTTL {
+				return nil, false
+			}
 			return item.val, true
 		}
 	}
@@ -39,9 +45,11 @@ func (c *userCache) Set(id string, u *auth.User) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
+	now := time.NowUnix()
 	for i, item := range c.items {
 		if item.key == id {
 			c.items[i].val = u
+			c.items[i].at = now
 			return
 		}
 	}
@@ -50,7 +58,7 @@ func (c *userCache) Set(id string, u *auth.User) {
 		// Evict oldest (FIFO)
 		c.items = c.items[1:]
 	}
-	c.items = append(c.items, userCacheItem{key: id, val: u})
+	c.items = append(c.items, userCacheItem{key: id, val: u, at: now})
 }
 
 func (c *userCache) Delete(id string) {

@@ -232,7 +232,7 @@ func (a *Authenticator) Mount(r router.Router) {
 			}
 
 			if err := a.sessions.IssueSession(ctx, u.Id); err != nil {
-				ctx.WriteStatus(500)
+				auth.WriteIssueError(ctx, err)
 				return
 			}
 

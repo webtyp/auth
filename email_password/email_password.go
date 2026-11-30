@@ -64,7 +64,6 @@ const Provider = "email_password"
 
 // Why a sign-in was refused, as written in the security event (never the e-mail or the password typed).
 const (
-	reasonInactive      securityevent.Reason = "inactive account"
 	reasonWrongPassword securityevent.Reason = "wrong password"
 )
 
@@ -95,14 +94,6 @@ func (a *Authenticator) Login(ctx router.Context, body []byte) (string, error) {
 
 	u, err := a.store.UserByEmail(data.Email)
 	if err != nil {
-		DummyCompare(data.Password, DefaultHashCost)
-		if a.rateLimit != nil {
-			a.rateLimit.Fail(ip)
-		}
-		return "", loginFailure{status: 401, body: auth.ErrInvalidCredentials.Error()}
-	}
-	if u.Status != "active" {
-		a.reportEvent(securityevent.Event{Kind: securityevent.LoginFailed, UserID: u.Id, IP: ip, Reason: reasonInactive})
 		DummyCompare(data.Password, DefaultHashCost)
 		if a.rateLimit != nil {
 			a.rateLimit.Fail(ip)
@@ -146,8 +137,7 @@ func (a *Authenticator) Mount(r router.Router) {
 		}
 
 		if err := a.sessions.IssueSession(ctx, userID); err != nil {
-			ctx.WriteStatus(500)
-			ctx.Write([]byte(err.Error()))
+			auth.WriteIssueError(ctx, err)
 			return
 		}
 		ctx.SetHeader("Location", afterLogin)

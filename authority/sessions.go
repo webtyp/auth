@@ -10,7 +10,15 @@ import (
 
 	"webtyp.com/auth"
 	"webtyp.com/orm"
+	"webtyp.com/securityevent"
 )
+
+// reasonInactive: a session was asked for a user who is not active (suspended).
+const reasonInactive securityevent.Reason = "inactive account"
+
+// cacheTTL is how long a cached session or user is trusted before it is read again: with several instances, a
+// session deleted or a user suspended in one is seen by the others within this time.
+const cacheTTL = time.Minute
 
 // sessionIDBytes: 32 bytes = 256 bits de entropía para el id de sesión. Un id
 // de sesión NO es una clave primaria más: es la credencial que viaja en el
@@ -27,6 +35,7 @@ const maxCacheSessions = 1000
 type sessionItem struct {
 	key string
 	val auth.Session
+	at  time.Unix // when it entered the cache; older than cacheTTL → read the table again
 }
 
 type sessionCache struct {
@@ -43,27 +52,46 @@ func newSessionCache() *sessionCache {
 func (c *sessionCache) set(id string, s auth.Session) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	now := time.NowUnix()
 	for i, item := range c.items {
 		if item.key == id {
 			c.items[i].val = s
+			c.items[i].at = now
 			return
 		}
 	}
 	if len(c.items) >= maxCacheSessions {
 		c.items = c.items[1:]
 	}
-	c.items = append(c.items, sessionItem{key: id, val: s})
+	c.items = append(c.items, sessionItem{key: id, val: s, at: now})
 }
 
 func (c *sessionCache) get(id string) (auth.Session, bool) {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
+	now := time.NowUnix()
 	for _, item := range c.items {
 		if item.key == id {
+			if now-item.at >= cacheTTL {
+				return auth.Session{}, false
+			}
 			return item.val, true
 		}
 	}
 	return auth.Session{}, false
+}
+
+// deleteUser forgets every cached session of userID.
+func (c *sessionCache) deleteUser(userID string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	kept := c.items[:0]
+	for _, item := range c.items {
+		if item.val.UserId != userID {
+			kept = append(kept, item)
+		}
+	}
+	c.items = kept
 }
 
 func (c *sessionCache) delete(id string) {
@@ -102,9 +130,19 @@ func (m *Module) RotateSession(oldID, ip, userAgent string) (auth.Session, error
 	})
 }
 
+// CreateSession is the one place a session is born, for every mode: a user who is not active gets none
+// (auth.ErrSuspended), so no mode has to remember to check.
 func (m *Module) CreateSession(userID, ip, userAgent string, p auth.SessionPolicy) (auth.Session, error) {
 	if p.Absolute <= 0 {
 		return auth.Session{}, fmt.Err(auth.ErrMsgPolicyAbsolute)
+	}
+	u, err := m.GetUser(userID)
+	if err != nil {
+		return auth.Session{}, err
+	}
+	if u.Status != auth.StatusActive {
+		m.reportEvent(securityevent.Event{Kind: securityevent.LoginFailed, UserID: userID, IP: ip, Reason: reasonInactive})
+		return auth.Session{}, auth.ErrSuspended
 	}
 
 	id, err := rand.SecretN(sessionIDBytes)
@@ -195,6 +233,21 @@ func (m *Module) DeleteSession(id string) error {
 		return m.db.Delete(results[0], orm.Eq(Session_.Id, results[0].Id))
 	}
 	return err
+}
+
+// deleteUserSessions ends every session of userID, in the table and in this instance's cache.
+func (m *Module) deleteUserSessions(userID string) error {
+	m.cache.deleteUser(userID)
+	sessions, err := ReadAllSession(m.db.Query(&Session{}).Where(Session_.UserId).Eq(userID))
+	if err != nil {
+		return err
+	}
+	for _, s := range sessions {
+		if err := m.db.Delete(s, orm.Eq(Session_.Id, s.Id)); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (m *Module) PurgeExpiredSessions() error {

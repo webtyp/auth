@@ -163,10 +163,16 @@ func (m *Module) Ports() auth.Ports {
 	}
 }
 
-// SuspendUser sets Status = "suspended". Evicts user from cache.
-func (m *Module) SuspendUser(id string) error { return suspendUser(m.db, m.ucache, id) }
+// SuspendUser sets Status = auth.StatusSuspended and ends every session of the user: they stop working at once
+// (other instances within cacheTTL) and no mode issues them a new session until ReactivateUser.
+func (m *Module) SuspendUser(id string) error {
+	if err := suspendUser(m.db, m.ucache, id); err != nil {
+		return err
+	}
+	return m.deleteUserSessions(id)
+}
 
-// ReactivateUser sets Status = "active". Evicts user from cache.
+// ReactivateUser sets Status = auth.StatusActive. Evicts user from cache.
 func (m *Module) ReactivateUser(id string) error { return reactivateUser(m.db, m.ucache, id) }
 
 // PurgeSessionsByUser deletes all sessions belonging to userID from cache and DB.
