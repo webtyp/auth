@@ -114,5 +114,3 @@ require (
 )
 
 replace webtyp.com/model => ../../model
-
-replace webtyp.com/router => ../../router
