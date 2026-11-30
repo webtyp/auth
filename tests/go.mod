@@ -27,7 +27,7 @@ require (
 	modernc.org/sqlite v1.58.0
 	webtyp.com/auth v0.0.141
 	webtyp.com/base64 v0.0.6
-	webtyp.com/crud v0.0.20
+	webtyp.com/crud v0.0.21
 	webtyp.com/crypto v0.0.33
 	webtyp.com/ddl v0.0.59
 	webtyp.com/events v0.1.15
