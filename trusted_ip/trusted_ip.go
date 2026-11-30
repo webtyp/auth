@@ -48,7 +48,7 @@ type Authenticator struct {
 	trusted     auth.TrustedIPStore
 	sessions    auth.SessionIssuer
 	report      securityevent.Reporter
-	trustProxy  bool
+	proxies     auth.TrustedProxies
 	afterLogin  string
 	rateLimit   auth.RateLimiter
 	hasAdmin    func() (bool, error)
@@ -91,12 +91,13 @@ func WithFirstAdminSetup(hasAdmin func() (bool, error), create func(code, name, 
 	}
 }
 
-// New builds the trusted-IP mode. trustProxy is required (not an Option): this
+// New builds the trusted-IP mode. proxies is required (not an Option): this
 // mode's entire security property is "the request's real IP is on the
-// allowlist" — silently defaulting it to false behind a real proxy would make
-// every request look like it came from the proxy's own IP.
-func New(store auth.IdentityStore, trusted auth.TrustedIPStore, sessions auth.SessionIssuer, report securityevent.Reporter, trustProxy bool, opts ...Option) *Authenticator {
-	a := &Authenticator{store: store, trusted: trusted, sessions: sessions, report: report, trustProxy: trustProxy}
+// allowlist" — forgetting the proxy in front of the server would make every
+// request look like it came from the proxy's own IP, and trusting any sender's
+// header would let a client name the IP of a staff computer.
+func New(store auth.IdentityStore, trusted auth.TrustedIPStore, sessions auth.SessionIssuer, report securityevent.Reporter, proxies auth.TrustedProxies, opts ...Option) *Authenticator {
+	a := &Authenticator{store: store, trusted: trusted, sessions: sessions, report: report, proxies: proxies}
 	for _, opt := range opts {
 		opt(a)
 	}
@@ -116,7 +117,7 @@ func (a *Authenticator) reportEvent(e securityevent.Event) {
 // form sends — and returns the user id. It never writes a response and never
 // issues a session: the caller does.
 func (a *Authenticator) Login(ctx router.Context, body []byte) (string, error) {
-	ip := auth.ClientIP(ctx, a.trustProxy)
+	ip := auth.ClientIP(ctx, a.proxies)
 
 	// Checked before decoding the body or touching the store: a blocked IP
 	// gets the exact same 401 + generic body as any other rejected login
@@ -202,7 +203,7 @@ func (a *Authenticator) Mount(r router.Router) {
 			auth.WriteIssueError(ctx, err)
 			return
 		}
-		a.reportEvent(securityevent.Event{Kind: securityevent.LoginSucceeded, UserID: userID, IP: auth.ClientIP(ctx, a.trustProxy)})
+		a.reportEvent(securityevent.Event{Kind: securityevent.LoginSucceeded, UserID: userID, IP: auth.ClientIP(ctx, a.proxies)})
 		ctx.SetHeader("Location", afterLogin)
 		ctx.WriteStatus(302)
 	}).Public()
@@ -244,7 +245,7 @@ func (a *Authenticator) mountSetup(r router.Router, afterLogin string) {
 			return
 		}
 		// From the local network every answer has one meaning (D76): pending, done, or the store did not answer.
-		ok, err := open(auth.ClientIP(ctx, a.trustProxy))
+		ok, err := open(auth.ClientIP(ctx, a.proxies))
 		switch {
 		case err != nil:
 			ctx.WriteStatus(statusUnavailable)
@@ -263,7 +264,7 @@ func (a *Authenticator) mountSetup(r router.Router, afterLogin string) {
 			ctx.WriteStatus(statusNotFound)
 			return
 		}
-		ip := auth.ClientIP(ctx, a.trustProxy)
+		ip := auth.ClientIP(ctx, a.proxies)
 		ok, err := open(ip)
 		if !ok {
 			if err == nil {

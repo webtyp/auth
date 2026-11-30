@@ -17,7 +17,7 @@ func TestGiveSignIn_RUTAccountOnce(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var giver auth.GivesSignIn = trustedip.New(m, &fakeTrustedIP{}, m, m.Ports().Report, false)
+	var giver auth.GivesSignIn = trustedip.New(m, &fakeTrustedIP{}, m, m.Ports().Report, auth.TrustedProxies{})
 
 	first, err := giver.GiveSignIn("12.345.678-5", "Dra. Ana Rojas")
 	if err != nil || first == "" {

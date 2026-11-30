@@ -173,7 +173,7 @@ func TestSessionRotation(t *testing.T) {
 	t.Run("RotateSession expired", func(t *testing.T) {
 		sess3, _ := m.CreateSession(u.Id, "10.0.0.1", "ua1", testPolicy)
 		// Manually expire
-		db.RawConn().Exec("UPDATE session SET expires_at = 0 WHERE id = ?", sess3.Id)
+		db.RawConn().Exec("UPDATE session SET expires_at = 0 WHERE id = ?", sessionRowKey(sess3.Id))
 		m, err = authority.New(db, auth.Config{IDs: testIDs, Events: &mockPublisher{}, TokenTTL: 3600}) // Clear cache
 		if err != nil {
 			t.Fatalf("authority.New failed: %v", err)

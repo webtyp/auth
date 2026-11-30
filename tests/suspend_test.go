@@ -67,3 +67,37 @@ func TestSuspend_UnknownUserGetsNoSession(t *testing.T) {
 		t.Fatal("CreateSession for a user that does not exist must fail")
 	}
 }
+
+// The session table keeps the SHA-256 of each id, never the id the cookie carries: whoever reads a copy of the table
+// (a backup) cannot use a live session (SECURITY M1).
+func TestSessionStore_KeepsOnlyTheHash(t *testing.T) {
+	db := newTestDB(t)
+	m, err := authority.New(db, auth.Config{IDs: testIDs, Events: &mockPublisher{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, err := m.CreateUser("ana@example.com", "Ana", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sess, err := m.CreateSession(u.Id, "10.0.0.1", "ua", testPolicy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := authority.ReadAllSession(db.Query(&authority.Session{}).Where(authority.Session_.UserId).Eq(u.Id))
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("session rows = %d, %v; want 1", len(rows), err)
+	}
+	if rows[0].Id == sess.Id {
+		t.Fatal("the session table holds the id the cookie carries")
+	}
+	if rows[0].Id != sessionRowKey(sess.Id) {
+		t.Errorf("the session row id = %q, want the SHA-256 of the cookie's id", rows[0].Id)
+	}
+	if _, err := m.GetSession(sess.Id); err != nil {
+		t.Errorf("the cookie's id must still open its session: %v", err)
+	}
+	if _, err := m.GetSession(rows[0].Id); err == nil {
+		t.Error("the stored hash must not open a session")
+	}
+}

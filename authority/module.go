@@ -54,6 +54,9 @@ func New(db *orm.DB, cfg auth.Config) (*Module, error) {
 	if cfg.IDs == nil {
 		return nil, ErrNoIDs
 	}
+	if err := cfg.Proxies.Validate(); err != nil {
+		return nil, err
+	}
 	report, err := securityevent.New(cfg.Events)
 	if err != nil {
 		return nil, err
@@ -81,7 +84,7 @@ func New(db *orm.DB, cfg auth.Config) (*Module, error) {
 			Idle:      cfg.IdleTTL,
 			Assurance: model.AssuranceSingleFactor,
 		},
-		TrustProxy: cfg.TrustProxy,
+		Proxies:    cfg.Proxies,
 	})
 	if err != nil {
 		return nil, err
@@ -96,7 +99,7 @@ func New(db *orm.DB, cfg auth.Config) (*Module, error) {
 			Idle:      cfg.IdleTTL,
 			Assurance: model.AssuranceMultiFactor,
 		},
-		TrustProxy: cfg.TrustProxy,
+		Proxies:    cfg.Proxies,
 	})
 	if err != nil {
 		return nil, err
@@ -158,7 +161,7 @@ func (m *Module) Ports() auth.Ports {
 		Report:     m.reporter,
 		DB:         m.db,
 		IDs:        m.ids,
-		TrustProxy: m.config.TrustProxy,
+		Proxies:    m.config.Proxies,
 		Log:        m.log,
 	}
 }
@@ -169,7 +172,7 @@ func (m *Module) SuspendUser(id string) error {
 	if err := suspendUser(m.db, m.ucache, id); err != nil {
 		return err
 	}
-	return m.deleteUserSessions(id)
+	return m.PurgeSessionsByUser(id)
 }
 
 // ReactivateUser sets Status = auth.StatusActive. Evicts user from cache.
@@ -183,8 +186,10 @@ func (m *Module) PurgeSessionsByUser(userID string) error {
 		return err
 	}
 	for _, s := range sessions {
-		m.db.Delete(s, orm.Eq(Session_.Id, s.Id))
 		m.cache.delete(s.Id)
+		if err := m.db.Delete(s, orm.Eq(Session_.Id, s.Id)); err != nil {
+			return err
+		}
 	}
 	return nil
 }

@@ -27,24 +27,30 @@ type ipRecord struct {
 	blockedUntil time.Unix // 0 = not blocked
 }
 
+// maxLimiterRecords caps how many addresses IPLimiter remembers: failures from many addresses (a botnet, or forged
+// ones) cannot grow its memory without end. When full, records whose window and block are over are dropped first,
+// then the oldest window.
+const maxLimiterRecords = 10000
+
 // IPLimiter blocks an IP for the block duration once it accumulates maxAttempts
 // failures within the window. Counters live only in this process —
 // a restart clears them (see the consumer's docs/PLAN.md for that tradeoff).
+// It remembers at most maxLimiterRecords addresses.
 type IPLimiter struct {
-	mu            sync.Mutex
-	records       map[string]*ipRecord
-	maxAttempts   int
-	window        time.Unix
-	block         time.Unix
+	mu          sync.Mutex
+	records     map[string]*ipRecord
+	maxAttempts int
+	window      time.Unix
+	block       time.Unix
 }
 
 // NewIPLimiter builds an IPLimiter. maxAttempts must be > 0; window and block are durations (e.g. 15*time.Minute).
 func NewIPLimiter(maxAttempts int, window, block time.Unix) *IPLimiter {
 	return &IPLimiter{
-		records:       make(map[string]*ipRecord),
-		maxAttempts:   maxAttempts,
-		window:        window,
-		block:         block,
+		records:     make(map[string]*ipRecord),
+		maxAttempts: maxAttempts,
+		window:      window,
+		block:       block,
 	}
 }
 
@@ -71,6 +77,9 @@ func (l *IPLimiter) Fail(ip string) {
 	now := time.NowUnix()
 	rec, ok := l.records[ip]
 	if !ok || now-rec.windowFrom > l.window {
+		if !ok && len(l.records) >= maxLimiterRecords {
+			l.makeRoom(now)
+		}
 		rec = &ipRecord{windowFrom: now}
 		l.records[ip] = rec
 	}
@@ -78,6 +87,35 @@ func (l *IPLimiter) Fail(ip string) {
 	if rec.fails >= l.maxAttempts {
 		rec.blockedUntil = now + l.block
 	}
+}
+
+// makeRoom drops the records that no longer matter (window and block over); if every record is still live, it drops
+// the oldest one that is not blocked — a flood of new addresses never frees a blocked one — and only when all are
+// blocked, the oldest. Called with l.mu held, only when the limiter is full.
+func (l *IPLimiter) makeRoom(now time.Unix) {
+	var oldest, oldestFree string
+	var oldestFrom, oldestFreeFrom time.Unix
+	for ip, rec := range l.records {
+		blocked := now < rec.blockedUntil
+		if now-rec.windowFrom > l.window && !blocked {
+			delete(l.records, ip)
+			continue
+		}
+		if oldest == "" || rec.windowFrom < oldestFrom {
+			oldest, oldestFrom = ip, rec.windowFrom
+		}
+		if !blocked && (oldestFree == "" || rec.windowFrom < oldestFreeFrom) {
+			oldestFree, oldestFreeFrom = ip, rec.windowFrom
+		}
+	}
+	if len(l.records) < maxLimiterRecords {
+		return
+	}
+	if oldestFree != "" {
+		delete(l.records, oldestFree)
+		return
+	}
+	delete(l.records, oldest)
 }
 
 // Reset clears ip's history — call on a successful login.

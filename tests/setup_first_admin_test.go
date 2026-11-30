@@ -55,7 +55,7 @@ func newSetupHarness(t *testing.T) *setupHarness {
 	}
 
 	trusted := &fakeTrustedIP{allowed: map[string]string{}}
-	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, false, trustedip.WithFirstAdminSetup(func() (bool, error) { return m.HasIdentity(auth.ProviderTrustedIP) }, create)))
+	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}, trustedip.WithFirstAdminSetup(func() (bool, error) { return m.HasIdentity(auth.ProviderTrustedIP) }, create)))
 
 	h.r = &mock.Router{}
 	h.r.Configure(mock.Config{})
@@ -202,7 +202,7 @@ func TestFirstAdminSetup_UnreadableRegistryStaysClosedAndSaysSo(t *testing.T) {
 	}
 	created := 0
 	create := func(string, string, string) error { created++; return nil }
-	m.Enable(trustedip.New(m, &fakeTrustedIP{allowed: map[string]string{}}, m, m.Ports().Report, false,
+	m.Enable(trustedip.New(m, &fakeTrustedIP{allowed: map[string]string{}}, m, m.Ports().Report, auth.TrustedProxies{},
 		trustedip.WithFirstAdminSetup(func() (bool, error) { return brokenRegistry{}.HasIdentity("") }, create)))
 
 	r := &mock.Router{}
@@ -253,7 +253,7 @@ func TestFirstAdminSetup_DisabledByDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m.Enable(trustedip.New(m, &fakeTrustedIP{allowed: map[string]string{}}, m, m.Ports().Report, false))
+	m.Enable(trustedip.New(m, &fakeTrustedIP{allowed: map[string]string{}}, m, m.Ports().Report, auth.TrustedProxies{}))
 
 	r := &mock.Router{}
 	r.Configure(mock.Config{})

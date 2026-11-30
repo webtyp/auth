@@ -54,7 +54,7 @@ func TestLANRUTLogin(t *testing.T) {
 	}
 
 	trusted := &fakeTrustedIP{allowed: map[string]string{u.Id: lanTrustedIP}}
-	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, false))
+	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}))
 
 	r := &mock.Router{}
 	r.Configure(mock.Config{})
@@ -125,7 +125,7 @@ func TestLANRUTLogin_RateLimited(t *testing.T) {
 
 	trusted := &fakeTrustedIP{allowed: map[string]string{u.Id: lanTrustedIP}}
 	limiter := auth.NewIPLimiter(3, 60, 60)
-	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, false, trustedip.WithRateLimit(limiter)))
+	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}, trustedip.WithRateLimit(limiter)))
 
 	r := &mock.Router{}
 	r.Configure(mock.Config{})
@@ -194,7 +194,7 @@ func TestLANRUTLogin_UniformRejectionBody(t *testing.T) {
 	}
 
 	trusted := &fakeTrustedIP{allowed: map[string]string{active.Id: lanTrustedIP, suspended.Id: lanTrustedIP}}
-	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, false))
+	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}))
 
 	r := &mock.Router{}
 	r.Configure(mock.Config{})

@@ -35,7 +35,7 @@ type Authenticator struct {
 	report     securityevent.Reporter
 	afterLogin string
 	rateLimit  auth.RateLimiter
-	trustProxy bool
+	proxies    auth.TrustedProxies
 }
 
 type Option func(*Authenticator)
@@ -47,7 +47,7 @@ func WithAfterLogin(path string) Option { return func(a *Authenticator) { a.afte
 func WithRateLimit(l auth.RateLimiter) Option {
 	return func(a *Authenticator) { a.rateLimit = l }
 }
-func WithTrustProxy(v bool) Option { return func(a *Authenticator) { a.trustProxy = v } }
+func WithProxies(p auth.TrustedProxies) Option { return func(a *Authenticator) { a.proxies = p } }
 
 // New builds the email+password mode. store/sessions/report are required ports;
 // everything else is an Option with a safe zero-value default.
@@ -79,7 +79,7 @@ func (a *Authenticator) reportEvent(e securityevent.Event) {
 // form sends — and returns the user id. It never writes a response and never
 // issues a session: the caller does.
 func (a *Authenticator) Login(ctx router.Context, body []byte) (string, error) {
-	ip := auth.ClientIP(ctx, a.trustProxy)
+	ip := auth.ClientIP(ctx, a.proxies)
 	data := &auth.LoginData{}
 	if err := json.Decode(body, data); err != nil {
 		return "", loginFailure{status: 400, body: err.Error()}

@@ -50,7 +50,7 @@ func (t Mode) Build(p auth.Ports) (auth.Authenticator, error) {
 		}
 		return p.MakeAdmin(u.Id)
 	}
-	return New(p.Identities, devices, p.Sessions, p.Report, p.TrustProxy,
+	return New(p.Identities, devices, p.Sessions, p.Report, p.Proxies,
 		WithRateLimit(p.Limiter),
 		WithFirstAdminSetup(p.HasAdmin, create)), nil
 }

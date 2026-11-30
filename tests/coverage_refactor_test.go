@@ -90,7 +90,7 @@ func TestCoverage_EmailPassword(t *testing.T) {
 	_ = emailpassword.SetPassword(m, u.Id, "password123", nil)
 
 	r := &mock.Router{}
-	m.Enable(emailpassword.New(m, m, m.Ports().Report, emailpassword.WithTrustProxy(true), emailpassword.WithAfterLogin("/custom_after")))
+	m.Enable(emailpassword.New(m, m, m.Ports().Report, emailpassword.WithAfterLogin("/custom_after")))
 	m.MountAPI(r)
 
 	t.Run("Rate limit error emission", func(t *testing.T) {
@@ -175,7 +175,7 @@ func TestCoverage_TrustedIP(t *testing.T) {
 	trusted := &fakeTrustedIP{allowed: map[string]string{u.Id: "192.168.10.10"}}
 
 	r := &mock.Router{}
-	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, true, trustedip.WithAfterLogin("/custom_after")))
+	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}, trustedip.WithAfterLogin("/custom_after")))
 	m.MountAPI(r)
 
 	t.Run("RUT valid and trusted IP success", func(t *testing.T) {

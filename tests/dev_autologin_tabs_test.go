@@ -38,14 +38,14 @@ func devTwoUsers(t *testing.T) (*authority.Module, string, string) {
 	if err := trustedip.RegisterRUT(seed, u2.Id, devSecondRUT); err != nil {
 		t.Fatal(err)
 	}
-	trusted := &fakeTrustedIP{allowed: map[string]string{u1.Id: lanTrustedIP, u2.Id: lanTrustedIP}}
+	trusted := &fakeTrustedIP{allowed: map[string]string{u1.Id: devLoopbackIP, u2.Id: devLoopbackIP}}
 
 	t.Setenv(auth.EnvDevAutologin, `[{"code":"`+lanRUT+`"}, {"code":"`+devSecondRUT+`"}]`)
 	m, err := authority.New(db, auth.Config{IDs: testIDs, CookieName: "dev_session", Events: &mockPublisher{}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, false))
+	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}))
 	return m, u1.Id, u2.Id
 }
 
@@ -54,7 +54,7 @@ func devTwoUsers(t *testing.T) (*authority.Module, string, string) {
 func devRequest(m *authority.Module, host string) string {
 	var who string
 	ctx := &mock.Context{}
-	ctx.SetValue(router.ContextKeyRemoteAddr, lanTrustedIP+":54321")
+	ctx.SetValue(router.ContextKeyRemoteAddr, devLoopbackIP+":54321")
 	if host != "" {
 		ctx.SetHeader("Host", host)
 	}
@@ -116,7 +116,7 @@ func TestDevAutologin_TabsRouteListsHostsToLoopbackOnly(t *testing.T) {
 	}
 
 	remote := &mock.Context{InMethod: "GET", InPath: auth.PathDevAutologinTabs}
-	remote.SetValue(router.ContextKeyRemoteAddr, lanTrustedIP+":40000")
+	remote.SetValue(router.ContextKeyRemoteAddr, lanTrustedIP+":40000") // a LAN caller
 	r.Invoke("GET", auth.PathDevAutologinTabs, remote)
 	if remote.Status != 404 {
 		t.Errorf("LAN caller status = %d, want 404", remote.Status)
@@ -141,7 +141,7 @@ func TestDevAutologin_SingleObjectStillWorks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m.Enable(trustedip.New(m, &fakeTrustedIP{allowed: map[string]string{u.Id: lanTrustedIP}}, m, m.Ports().Report, false))
+	m.Enable(trustedip.New(m, &fakeTrustedIP{allowed: map[string]string{u.Id: devLoopbackIP}}, m, m.Ports().Report, auth.TrustedProxies{}))
 	if got := devRequest(m, "localhost:6060"); got != u.Id {
 		t.Errorf("single object signed in %q, want %q", got, u.Id)
 	}
@@ -183,7 +183,7 @@ func devRequestWith(m *authority.Module, host string, cookies ...router.Cookie) 
 	var who string
 	var level model.Assurance
 	ctx := &mock.Context{}
-	ctx.SetValue(router.ContextKeyRemoteAddr, lanTrustedIP+":54321")
+	ctx.SetValue(router.ContextKeyRemoteAddr, devLoopbackIP+":54321")
 	ctx.SetHeader("Host", host)
 	for _, c := range cookies {
 		ctx.SetCookie(c)

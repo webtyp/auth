@@ -55,7 +55,7 @@ func TestLocalDoor_RUTLoginStillWorks(t *testing.T) {
 	m.UpsertIdentity(u.Id, auth.ProviderTrustedIP, "11111111-1", "")
 
 	trusted := &fakeTrustedIP{allowed: map[string]string{u.Id: "127.0.0.1"}}
-	ti := trustedip.New(m, trusted, m, m.Ports().Report, true)
+	ti := trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{})
 
 	r := &mock.Router{}
 	m.MountAPI(r)

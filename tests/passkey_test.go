@@ -177,7 +177,7 @@ func TestPasskey_K1_K2(t *testing.T) {
 		sess.CreatedAt -= age
 		sess.AbsoluteAt -= age
 		sess.ExpiresAt -= age
-		if err := env2.db.Update(rowOf(sess), orm.Eq(authority.Session_.Id, sess.Id)); err != nil {
+		if err := env2.db.Update(rowOf(sess), orm.Eq(authority.Session_.Id, sessionRowKey(sess.Id))); err != nil {
 			t.Fatal(err)
 		}
 

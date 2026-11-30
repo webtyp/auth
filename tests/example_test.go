@@ -34,11 +34,13 @@ func Example_mustCompile() {
 	if err := authority.Migrate(db.RawConn(), db.RawConn().(ddl.Compiler)); err != nil {
 		panic(err)
 	}
+	proxies := auth.TrustedProxies{CIDRs: []string{"10.0.0.0/8"}, Header: auth.HeaderXForwardedFor}
 	m, err := authority.New(db, auth.Config{
 		IDs:        ids,
 		CookieName: "session",
 		TokenTTL:   86400, // 24 hours
-		TrustProxy: true,
+		// The reverse proxy in front of the server, and the header it writes the client's address in.
+		Proxies: proxies,
 	})
 	if err != nil {
 		panic(err)
@@ -46,9 +48,9 @@ func Example_mustCompile() {
 
 	// 5. Construct and configure authentication modes.
 	// We inject Module 'm' which implements the narrow ports.
-	epAuth := emailpassword.New(m, m, m.Ports().Report, emailpassword.WithTrustProxy(true))
+	epAuth := emailpassword.New(m, m, m.Ports().Report, emailpassword.WithProxies(proxies))
 	devices := &fakeTrustedIP{allowed: map[string]string{}} // in an app: its register of trusted devices
-	tiAuth := trustedip.New(m, devices, m, m.Ports().Report, true)
+	tiAuth := trustedip.New(m, devices, m, m.Ports().Report, proxies)
 
 	// 6. Enable the authenticators in the authority orchestrator
 	m.Enable(epAuth, tiAuth)

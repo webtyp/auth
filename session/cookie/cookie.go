@@ -14,21 +14,21 @@ const (
 
 // Options configures a cookie session strategy.
 type Options struct {
-	Name       string             // cookie name; "" = "session"
-	Domain     string             // "" = host-only, and the name gets the __Host- prefix
-	Policy     auth.SessionPolicy // required: Absolute > 0
-	TrustProxy bool
+	Name    string              // cookie name; "" = "session"
+	Domain  string              // "" = host-only, and the name gets the __Host- prefix
+	Policy  auth.SessionPolicy  // required: Absolute > 0
+	Proxies auth.TrustedProxies // which reverse proxies may tell the client address stored with the session
 }
 
 // Strategy is a SessionStrategy: an opaque session ID in an HttpOnly cookie,
 // backed by whatever SessionRepo the consumer injects (authority.Module
 // implements it with its own session table + in-memory cache).
 type Strategy struct {
-	repo       auth.SessionRepo
-	name       string
-	domain     string
-	policy     auth.SessionPolicy
-	trustProxy bool
+	repo    auth.SessionRepo
+	name    string
+	domain  string
+	policy  auth.SessionPolicy
+	proxies auth.TrustedProxies
 }
 
 // New builds a cookie strategy. With Domain == "" the cookie is host-only and
@@ -47,11 +47,11 @@ func New(repo auth.SessionRepo, o Options) (*Strategy, error) {
 	if o.Domain == "" {
 		name = hostPrefix + name
 	}
-	return &Strategy{repo: repo, name: name, domain: o.Domain, policy: o.Policy, trustProxy: o.TrustProxy}, nil
+	return &Strategy{repo: repo, name: name, domain: o.Domain, policy: o.Policy, proxies: o.Proxies}, nil
 }
 
 func (s *Strategy) Issue(ctx router.Context, userID string) error {
-	ip := auth.ClientIP(ctx, s.trustProxy)
+	ip := auth.ClientIP(ctx, s.proxies)
 	ua := ctx.GetHeader("User-Agent")
 	sess, err := s.repo.CreateSession(userID, ip, ua, s.policy)
 	if err != nil {
@@ -88,7 +88,8 @@ func (s *Strategy) Revoke(ctx router.Context) error {
 	if c, ok := ctx.Cookie(s.name); ok {
 		s.repo.DeleteSession(c.Value)
 	}
-	ctx.SetCookie(router.Cookie{Name: s.name, Value: "", Path: "/", Domain: s.domain, MaxAge: -1, HttpOnly: true})
+	// Same flags as Issue: a browser ignores clearing a __Host- cookie without Secure (SECURITY B1).
+	ctx.SetCookie(router.Cookie{Name: s.name, Value: "", Path: "/", Domain: s.domain, MaxAge: -1, HttpOnly: true, Secure: true, SameSite: router.SameSiteStrict})
 	return nil
 }
 

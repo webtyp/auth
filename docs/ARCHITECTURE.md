@@ -42,7 +42,15 @@ Rules:
   (modes answer it with `auth.WriteIssueError`: the same 401 as any refused sign-in). `SuspendUser` also deletes every
   session of the user. The session and user caches are read-through (`GetSession` loads on miss), never pre-warmed
   (no table scans in short-lived isolates), and an entry is trusted for `cacheTTL` (60 s): with several instances a
-  session ended or a user suspended in one stops working in the others within a minute, without a read per request. Schema DDL is reconciled explicitly via `authority.Migrate` at deploy
+  session ended or a user suspended in one stops working in the others within a minute, without a read per request.
+  The `session` table and the cache keep the **SHA-256 of each session id**; only the cookie carries the id, so a
+  copy of the table (a backup) opens no session.
+- **The client's address** (`auth.ClientIP(ctx, auth.TrustedProxies)`) is the socket's unless the socket is a
+  listed proxy (`auth.Config.Proxies`, validated by `authority.New`): then `CF-Connecting-IP` / `X-Real-IP` as
+  configured, or from `X-Forwarded-For` the last address that is not a listed proxy (what the client wrote to its
+  left is ignored). The attempt limit (`IPLimiter`, at most 10 000 addresses, a flood never frees a blocked one) and
+  every mode count by that address. The Cloudflare edge fills `RemoteAddr` from `CF-Connecting-IP`, so an app on
+  Workers lists no proxy. Schema DDL is reconciled explicitly via `authority.Migrate` at deploy
   time; `New` assumes the schema already exists and performs no database queries.
 - `me`: who the caller is, as the browser reads it — `MeModel`, `Me`, `Read(caller, done)`, `SignOut(done)` and
   `GrantList`. It holds nothing of the server, so `appkit/browser` imports it instead of `authority` (whose sessions,

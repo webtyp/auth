@@ -15,6 +15,9 @@ import (
 	"webtyp.com/router/mock"
 )
 
+// devLoopbackIP is the developer's own machine: DEV_AUTOLOGIN answers only callers from 127.0.0.1/::1 (SECURITY D15).
+const devLoopbackIP = "127.0.0.1"
+
 type countingFormLogin struct {
 	calls atomic.Int32
 }
@@ -45,7 +48,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	trusted := &fakeTrustedIP{allowed: map[string]string{u.Id: lanTrustedIP}}
+	trusted := &fakeTrustedIP{allowed: map[string]string{u.Id: devLoopbackIP}}
 
 	t.Run("Case1_OpensSession", func(t *testing.T) {
 		t.Setenv(auth.EnvDevAutologin, `{"code":"`+lanRUT+`"}`)
@@ -55,7 +58,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, false))
+		m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}))
 
 		var capturedUserID string
 		handler := m.Authenticate()(func(ctx router.Context) {
@@ -63,7 +66,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 		})
 
 		reqCtx := &mock.Context{}
-		reqCtx.SetValue("RemoteAddr", lanTrustedIP+":54321")
+		reqCtx.SetValue("RemoteAddr", devLoopbackIP+":54321")
 		handler(reqCtx)
 
 		if capturedUserID != u.Id {
@@ -86,10 +89,10 @@ func TestDevAutologin_Cases(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		m1.Enable(trustedip.New(m1, trusted, m1, m1.Ports().Report, false))
+		m1.Enable(trustedip.New(m1, trusted, m1, m1.Ports().Report, auth.TrustedProxies{}))
 
 		reqCtx1 := &mock.Context{}
-		reqCtx1.SetValue("RemoteAddr", lanTrustedIP+":54321")
+		reqCtx1.SetValue("RemoteAddr", devLoopbackIP+":54321")
 		m1.Authenticate()(func(ctx router.Context) {})(reqCtx1)
 
 		c, ok := reqCtx1.Cookie("__Host-dev_session")
@@ -104,7 +107,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		m2.Enable(trustedip.New(m2, trusted, m2, m2.Ports().Report, false))
+		m2.Enable(trustedip.New(m2, trusted, m2, m2.Ports().Report, auth.TrustedProxies{}))
 
 		var capturedUserID string
 		handler2 := m2.Authenticate()(func(ctx router.Context) {
@@ -113,7 +116,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 
 		reqCtx2 := &mock.Context{}
 		reqCtx2.SetCookie(router.Cookie{Name: "__Host-dev_session", Value: c.Value})
-		reqCtx2.SetValue("RemoteAddr", lanTrustedIP+":54321")
+		reqCtx2.SetValue("RemoteAddr", devLoopbackIP+":54321")
 		handler2(reqCtx2)
 
 		if capturedUserID != u.Id {
@@ -129,15 +132,18 @@ func TestDevAutologin_Cases(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, false))
+		m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}))
 
 		var capturedUserID string
 		handler := m.Authenticate()(func(ctx router.Context) {
 			capturedUserID = ctx.UserID()
 		})
 
+		orig := trusted.allowed
+		trusted.allowed = map[string]string{} // this machine is not a trusted device of the user
+		defer func() { trusted.allowed = orig }()
 		reqCtx := &mock.Context{}
-		reqCtx.SetValue("RemoteAddr", "10.0.0.7:54321")
+		reqCtx.SetValue("RemoteAddr", devLoopbackIP+":54321")
 		handler(reqCtx)
 
 		if capturedUserID != "" {
@@ -145,6 +151,30 @@ func TestDevAutologin_Cases(t *testing.T) {
 		}
 
 		assertSecurityEvent(t, pub3, 0, securityevent.LoginFailed, "device not trusted")
+	})
+
+	t.Run("Case3b_NetworkCallerGetsNothing", func(t *testing.T) {
+		// The development server opened to the network (WEBTYP_DEV_NETWORK) to try it from a phone: a device on the
+		// LAN, even one trusted for the user, never gets the automatic session and its second factor.
+		t.Setenv(auth.EnvDevAutologin, `{"code":"`+lanRUT+`"}`)
+		orig := trusted.allowed
+		trusted.allowed = map[string]string{u.Id: lanTrustedIP}
+		defer func() { trusted.allowed = orig }()
+
+		pub := &mockPublisher{}
+		m, err := authority.New(db, auth.Config{IDs: testIDs, CookieName: "dev_session", Events: pub})
+		if err != nil {
+			t.Fatal(err)
+		}
+		m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}))
+		var capturedUserID string
+		handler := m.Authenticate()(func(ctx router.Context) { capturedUserID = ctx.UserID() })
+		reqCtx := &mock.Context{}
+		reqCtx.SetValue("RemoteAddr", lanTrustedIP+":54321")
+		handler(reqCtx)
+		if capturedUserID != "" {
+			t.Errorf("a LAN caller was signed in as %q by DEV_AUTOLOGIN", capturedUserID)
+		}
 	})
 
 	t.Run("Case4_DoesNotRetryAfterFullRejection", func(t *testing.T) {
@@ -157,7 +187,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 		}
 
 		counter := &countingFormLogin{}
-		m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, false), counter)
+		m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}), counter)
 
 		handler := m.Authenticate()(func(ctx router.Context) {})
 
@@ -190,7 +220,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, false))
+		m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}))
 
 		var capturedUserID string
 		handler := m.Authenticate()(func(ctx router.Context) {
@@ -198,7 +228,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 		})
 
 		reqCtx := &mock.Context{}
-		reqCtx.SetValue("RemoteAddr", lanTrustedIP+":54321")
+		reqCtx.SetValue("RemoteAddr", devLoopbackIP+":54321")
 		handler(reqCtx)
 
 		if capturedUserID != "" {
@@ -218,7 +248,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 			t.Fatal(err)
 		}
 		epMode := emailpassword.New(m, m, m.Ports().Report)
-		tipMode := trustedip.New(m, trusted, m, m.Ports().Report, false)
+		tipMode := trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{})
 		m.Enable(epMode, tipMode)
 
 		var capturedUserID string
@@ -227,7 +257,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 		})
 
 		reqCtx := &mock.Context{}
-		reqCtx.SetValue("RemoteAddr", lanTrustedIP+":54321")
+		reqCtx.SetValue("RemoteAddr", devLoopbackIP+":54321")
 		handler(reqCtx)
 
 		if capturedUserID != u.Id {

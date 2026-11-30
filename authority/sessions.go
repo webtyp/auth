@@ -1,6 +1,8 @@
 package authority
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"sync"
 
 	"webtyp.com/crypto/rand"
@@ -15,6 +17,13 @@ import (
 
 // reasonInactive: a session was asked for a user who is not active (suspended).
 const reasonInactive securityevent.Reason = "inactive account"
+
+// sessionKey is what the session table (and the cache) keeps for a session id: its SHA-256 in hex. The cookie
+// carries the id; whoever reads the table — a backup, a dump — finds no session they can use (SECURITY M1).
+func sessionKey(id string) string {
+	sum := sha256.Sum256([]byte(id))
+	return hex.EncodeToString(sum[:])
+}
 
 // cacheTTL is how long a cached session or user is trusted before it is read again: with several instances, a
 // session deleted or a user suspended in one is seen by the others within this time.
@@ -81,19 +90,6 @@ func (c *sessionCache) get(id string) (auth.Session, bool) {
 	return auth.Session{}, false
 }
 
-// deleteUser forgets every cached session of userID.
-func (c *sessionCache) deleteUser(userID string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	kept := c.items[:0]
-	for _, item := range c.items {
-		if item.val.UserId != userID {
-			kept = append(kept, item)
-		}
-	}
-	c.items = kept
-}
-
 func (c *sessionCache) delete(id string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -157,7 +153,7 @@ func (m *Module) CreateSession(userID, ip, userAgent string, p auth.SessionPolic
 		expiresAt = min(now+p.Idle, absoluteAt)
 	}
 	sess := Session{
-		Id:          id,
+		Id:          sessionKey(id),
 		UserId:      userID,
 		ExpiresAt:   expiresAt,
 		Ip:          ip,
@@ -171,8 +167,9 @@ func (m *Module) CreateSession(userID, ip, userAgent string, p auth.SessionPolic
 	if err := m.db.Create(&sess); err != nil {
 		return auth.Session{}, err
 	}
+	m.cache.set(sess.Id, auth.Session(sess))
 	contract := auth.Session(sess)
-	m.cache.set(contract.Id, contract)
+	contract.Id = id // the caller (the cookie) gets the id; the table and the cache keep only its key
 	return contract, nil
 }
 
@@ -180,9 +177,10 @@ func (m *Module) CreateSession(userID, ip, userAgent string, p auth.SessionPolic
 // OR its absolute cap is deleted and reported as expired; otherwise the idle
 // window slides forward, never beyond the cap.
 func (m *Module) GetSession(id string) (auth.Session, error) {
-	s, ok := m.cache.get(id)
+	key := sessionKey(id)
+	s, ok := m.cache.get(key)
 	if !ok {
-		qb := m.db.Query(&Session{}).Where(Session_.Id).Eq(id)
+		qb := m.db.Query(&Session{}).Where(Session_.Id).Eq(key)
 		results, err := ReadAllSession(qb)
 		if err != nil {
 			return auth.Session{}, err
@@ -199,8 +197,9 @@ func (m *Module) GetSession(id string) (auth.Session, error) {
 		return auth.Session{}, auth.ErrSessionExpired
 	}
 
-	m.slideSession(&s, now)
-	m.cache.set(s.Id, s)
+	m.slideSession(&s, now) // s.Id is the key here: the row it updates
+	m.cache.set(key, s)
+	s.Id = id
 	return s, nil
 }
 
@@ -226,28 +225,14 @@ func (m *Module) slideSession(s *auth.Session, now time.Unix) {
 }
 
 func (m *Module) DeleteSession(id string) error {
-	m.cache.delete(id)
-	qb := m.db.Query(&Session{}).Where(Session_.Id).Eq(id)
+	key := sessionKey(id)
+	m.cache.delete(key)
+	qb := m.db.Query(&Session{}).Where(Session_.Id).Eq(key)
 	results, err := ReadAllSession(qb)
 	if err == nil && len(results) > 0 {
 		return m.db.Delete(results[0], orm.Eq(Session_.Id, results[0].Id))
 	}
 	return err
-}
-
-// deleteUserSessions ends every session of userID, in the table and in this instance's cache.
-func (m *Module) deleteUserSessions(userID string) error {
-	m.cache.deleteUser(userID)
-	sessions, err := ReadAllSession(m.db.Query(&Session{}).Where(Session_.UserId).Eq(userID))
-	if err != nil {
-		return err
-	}
-	for _, s := range sessions {
-		if err := m.db.Delete(s, orm.Eq(Session_.Id, s.Id)); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 func (m *Module) PurgeExpiredSessions() error {

@@ -75,6 +75,9 @@ func newDevAutologin(m *Module) devAutologin {
 
 	return devAutologin{
 		open: func(ctx router.Context) string {
+			if !fromLoopback(ctx) {
+				return ""
+			}
 			c, n := pick(ctx)
 			if c == nil || c.failed.Load() || c.paused.Load() {
 				return ""
@@ -117,6 +120,9 @@ func newDevAutologin(m *Module) devAutologin {
 		// credential is still live: a host paused by sign-out, where the
 		// developer signed in by hand, keeps exactly what the login gave.
 		upgrade: func(ctx router.Context, userID string) bool {
+			if !fromLoopback(ctx) {
+				return false
+			}
 			c, _ := pick(ctx)
 			if c == nil || c.failed.Load() || c.paused.Load() {
 				return false
@@ -140,7 +146,7 @@ func newDevAutologin(m *Module) devAutologin {
 		},
 		mount: func(r router.Router) {
 			r.Get(auth.PathDevAutologinTabs, func(ctx router.Context) {
-				if auth.ClientIP(ctx, false) != input.CanonicalIP("::1") {
+				if !fromLoopback(ctx) {
 					ctx.WriteStatus(404)
 					return
 				}
@@ -150,6 +156,13 @@ func newDevAutologin(m *Module) devAutologin {
 			}).Public()
 		},
 	}
+}
+
+// fromLoopback: the request comes from this machine (127.0.0.1 or ::1), read from the socket only — no header can
+// make a request from the network look local. DEV_AUTOLOGIN signs in and gives a second factor to nobody else, even
+// when the developer opens the development server to the network (WEBTYP_DEV_NETWORK) to try it from a phone.
+func fromLoopback(ctx router.Context) bool {
+	return auth.ClientIP(ctx, auth.TrustedProxies{}) == input.CanonicalIP("::1")
 }
 
 // devCredentialIndex maps a request Host to the index of its credential:

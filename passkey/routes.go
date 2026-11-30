@@ -136,7 +136,7 @@ func (m *Module) verify(ctx router.Context) {
 	userID := ctx.UserID()
 	raw := string(ctx.Body())
 	if userID == "" {
-		ip := auth.ClientIP(ctx, false)
+		ip := auth.ClientIP(ctx, m.proxies)
 		if m.limiter != nil {
 			if err := m.limiter.Check(ip); err != nil {
 				m.reportEvent(securityevent.Event{Kind: securityevent.RateLimited, IP: ip})
@@ -211,7 +211,7 @@ func (m *Module) completeVerify(ctx router.Context, cred *PasskeyCredential, cha
 		return
 	}
 	if m.limiter != nil {
-		m.limiter.Reset(auth.ClientIP(ctx, false))
+		m.limiter.Reset(auth.ClientIP(ctx, m.proxies))
 	}
 	m.reportEvent(securityevent.Event{Kind: securityevent.LoginSucceeded, UserID: cred.UserId})
 	ctx.WriteStatus(204)

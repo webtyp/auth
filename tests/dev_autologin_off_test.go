@@ -34,7 +34,7 @@ func TestDevAutologin_OffWithoutDevTag(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, false))
+	m.Enable(trustedip.New(m, trusted, m, m.Ports().Report, auth.TrustedProxies{}))
 
 	var capturedUserID string
 	handler := m.Authenticate()(func(ctx router.Context) {

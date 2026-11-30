@@ -3,6 +3,7 @@
 package tests
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -66,5 +67,22 @@ func TestIPLimiter_WindowDiscardsOldFailures(t *testing.T) {
 	l.Fail(limiterTestIP) // starts a fresh window — only 1 failure in it
 	if err := l.Check(limiterTestIP); err != nil {
 		t.Fatalf("a failure outside the previous window must not count toward the block, got: %v", err)
+	}
+}
+
+// Failures from many addresses cannot grow the limiter without end, and a flood of new addresses never frees an
+// address that is blocked (SECURITY M6).
+func TestIPLimiter_FloodDoesNotUnblock(t *testing.T) {
+	l := auth.NewIPLimiter(2, 3600, 3600)
+	l.Fail("203.0.113.1")
+	l.Fail("203.0.113.1")
+	if l.Check("203.0.113.1") == nil {
+		t.Fatal("two failures must block the address")
+	}
+	for i := 0; i < 20000; i++ {
+		l.Fail(fmt.Sprintf("10.%d.%d.%d", i>>16&255, i>>8&255, i&255))
+	}
+	if l.Check("203.0.113.1") == nil {
+		t.Error("a flood of other addresses freed a blocked one")
 	}
 }

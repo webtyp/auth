@@ -3,7 +3,6 @@ package auth
 import (
 	"webtyp.com/events"
 	"webtyp.com/fmt"
-	"webtyp.com/input"
 	"webtyp.com/model"
 	"webtyp.com/router"
 	"webtyp.com/time"
@@ -247,38 +246,6 @@ type SessionRepo interface {
 	DeleteSession(id string) error
 }
 
-// ClientIP extracts the caller's IP from ctx. When trustProxy is true it reads
-// X-Forwarded-For / X-Real-IP first (only safe behind a reverse proxy you control —
-// otherwise a client can spoof its own IP). Shared by every mode/strategy that
-// needs an IP for a SecurityEvent or an audit column: it is mechanism-agnostic,
-// so it lives at the root, not inside any one mode. The result is canonical
-// (input.CanonicalIP): compare it only against IPs stored in that same form.
-func ClientIP(ctx router.Context, trustProxy bool) string {
-	return input.CanonicalIP(rawClientIP(ctx, trustProxy))
-}
-
-// rawClientIP is ClientIP before canonicalisation. Every trusted-IP comparison
-// needs the IP stored and the IP observed in one spelling (one "localhost" is
-// ::1 from one client and 127.0.0.1 from another), so no path out of ClientIP
-// may skip input.CanonicalIP — hence one wrapper, not a call per return.
-func rawClientIP(ctx router.Context, trustProxy bool) string {
-	if trustProxy {
-		xff := ctx.GetHeader("X-Forwarded-For")
-		if xff != "" {
-			parts := fmt.Split(xff, ",")
-			return fmt.Convert(parts[0]).TrimSpace().String()
-		}
-		xri := ctx.GetHeader("X-Real-IP")
-		if xri != "" {
-			return fmt.Convert(xri).TrimSpace().String()
-		}
-	}
-	if addr := ctx.Value(router.ContextKeyRemoteAddr); addr != "" {
-		return HostFromAddr(addr)
-	}
-	return ""
-}
-
 // HostFromAddr splits the host out of a net/http-style "host:port" address,
 // respecting the brackets net.JoinHostPort puts around an IPv6 literal
 // ("[::1]:54321" → "::1"). Splitting naively on ":" (this function's
@@ -321,13 +288,12 @@ type Config struct {
 	CookieName string    // default: "session"
 	TokenTTL   time.Unix // duration; default: time.Day
 
-	// TrustProxy tells every IP-extracting collaborator (the default cookie
-	// strategy, Module.LoginLAN) whether to trust X-Forwarded-For/X-Real-IP.
-	// The composition root passes this SAME value to any mode it constructs
-	// that also needs it (trusted_ip.New's trustProxy param, WithTrustProxy on
-	// the others) — one environmental fact, told explicitly to every consumer,
-	// same idiom as IDs/Events.
-	TrustProxy bool
+	// Proxies are the reverse proxies in front of the server that may tell the
+	// client's address (TrustedProxies). The zero value trusts none: the address
+	// is the socket's. authority hands it to its session strategies and, in
+	// Ports, to every mode — one environmental fact, told to every consumer.
+	// New refuses an invalid one (TrustedProxies.Validate).
+	Proxies TrustedProxies
 
 	// IDs mints primary keys for every record this module creates. REQUIRED:
 	// New fails if nil — an auth module must never silently pick its own

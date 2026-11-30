@@ -60,8 +60,9 @@ type Module struct {
 	sessions Sessions
 	report   securityevent.Reporter
 	rp       server.RelyingParty
-	setup    *firstAdminSetup // nil: no first-administrator setup (an administrator exists or the app did not ask)
-	limiter  auth.RateLimiter // the app's limit of anonymous sign-in attempts per IP; nil = none
+	setup    *firstAdminSetup    // nil: no first-administrator setup (an administrator exists or the app did not ask)
+	limiter  auth.RateLimiter    // the app's limit of anonymous sign-in attempts per IP; nil = none
+	proxies  auth.TrustedProxies // which reverse proxies may tell the client address: behind one, attempts count per real client
 }
 
 // New builds the passkey authenticator. db stores credentials and challenges;

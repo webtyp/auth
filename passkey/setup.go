@@ -101,7 +101,7 @@ func (m *Module) setupOptions(ctx router.Context) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if ok, err := s.open(); err != nil || !ok {
-		m.reportEvent(securityevent.Event{Kind: securityevent.SetupRejected, IP: auth.ClientIP(ctx, false)})
+		m.reportEvent(securityevent.Event{Kind: securityevent.SetupRejected, IP: auth.ClientIP(ctx, m.proxies)})
 		ctx.WriteStatus(404)
 		return
 	}
@@ -112,7 +112,7 @@ func (m *Module) setupOptions(ctx router.Context) {
 	}
 	if !hmac.HMACEqual([]byte(data.Code), []byte(s.code)) {
 		s.failures++
-		m.reportEvent(securityevent.Event{Kind: securityevent.LoginFailed, IP: auth.ClientIP(ctx, false), Reason: reasonSetupCode})
+		m.reportEvent(securityevent.Event{Kind: securityevent.LoginFailed, IP: auth.ClientIP(ctx, m.proxies), Reason: reasonSetupCode})
 		if s.failures >= maxSetupFailures {
 			s.done = true
 		}
@@ -173,7 +173,7 @@ func (m *Module) setupFinish(ctx router.Context) {
 		return
 	}
 	s.done = true
-	m.reportEvent(securityevent.Event{Kind: securityevent.AdminCreated, UserID: u.Id, IP: auth.ClientIP(ctx, false)})
+	m.reportEvent(securityevent.Event{Kind: securityevent.AdminCreated, UserID: u.Id, IP: auth.ClientIP(ctx, m.proxies)})
 	if err := m.sessions.IssueStepUpSession(ctx, u.Id); err != nil {
 		ctx.WriteStatus(500)
 		return

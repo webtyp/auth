@@ -201,7 +201,7 @@ func testSessions(t *testing.T) {
 	}
 
 	// Instant expire via SQL
-	if _, err := db.RawConn().Exec("UPDATE session SET expires_at = 0 WHERE id = ?", sess.Id); err != nil {
+	if _, err := db.RawConn().Exec("UPDATE session SET expires_at = 0 WHERE id = ?", sessionRowKey(sess.Id)); err != nil {
 		t.Fatalf("failed to expire session in DB: %v", err)
 	}
 
@@ -327,12 +327,13 @@ func testOAuth(t *testing.T) {
 
 func testLAN(t *testing.T) {
 	db := newTestDB(t)
-	m, err := authority.New(db, auth.Config{IDs: testIDs, Events: &mockPublisher{}, TrustProxy: true})
+	proxy := auth.TrustedProxies{CIDRs: []string{"10.0.0.1/32"}} // the reverse proxy in front of the server
+	m, err := authority.New(db, auth.Config{IDs: testIDs, Events: &mockPublisher{}, Proxies: proxy})
 	if err != nil {
 		t.Fatal(err)
 	}
 	trusted := &fakeTrustedIP{allowed: map[string]string{}}
-	ti := trustedip.New(m, trusted, m, m.Ports().Report, true)
+	ti := trustedip.New(m, trusted, m, m.Ports().Report, m.Ports().Proxies)
 	m.Enable(ti)
 
 	userCRUD := getHandler(m, "users")
@@ -369,6 +370,13 @@ func testLAN(t *testing.T) {
 	ctxP.SetHeader("X-Forwarded-For", "192.168.1.10")
 	if id, err := ti.Login(ctxP, body); err != nil || id != u.Id {
 		t.Fatalf("Login behind a trusted proxy: id %q err %v", id, err)
+	}
+
+	ctxF := &mock.Context{} // anyone else naming the trusted device in the header (SECURITY A1)
+	ctxF.SetValue("RemoteAddr", "203.0.113.9:1234")
+	ctxF.SetHeader("X-Forwarded-For", "192.168.1.10")
+	if _, err := ti.Login(ctxF, body); err == nil {
+		t.Errorf("X-Forwarded-For from a sender that is not the proxy must not be believed")
 	}
 
 	delete(trusted.allowed, u.Id)

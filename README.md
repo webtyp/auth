@@ -150,11 +150,15 @@ authMod, _ := authority.New(db, auth.Config{
         Grants:    rbacSvc, // satisfies auth.GrantLister structurally
         ProjectID: "main",
     },
+    // Only behind a reverse proxy: its networks and the header it writes the client in. A header is believed only
+    // from those networks; the zero value trusts none (the socket's address). On Cloudflare Workers leave it empty:
+    // the edge already gives the client's address.
+    // Proxies: auth.TrustedProxies{CIDRs: []string{"10.0.0.0/8"}, Header: auth.HeaderXForwardedFor},
 })
 
-// trustProxy is explicit, not an Option: behind a reverse proxy every request
+// proxies is explicit, not an Option: behind a reverse proxy every request
 // otherwise looks like it came from the proxy's own IP.
-authMod.Enable(trustedip.New(authMod, trustedIPStore, authMod, authMod.Ports().Report, false))
+authMod.Enable(trustedip.New(authMod, trustedIPStore, authMod, authMod.Ports().Report, authMod.Ports().Proxies))
 ```
 
 The client builds its single-field login form from `auth.RUTLoginDataModel` and
@@ -185,4 +189,4 @@ The auto-login goes through the exact same validation path as a normal POST requ
 
 Once rejected, auto-login latches off in that process to prevent rate limit starvation; to retry, restart the server. To view the actual login form, clear the variable and restart the server.
 
-`DEV_AUTOLOGIN` is opt-in at build time: the dev server must be built with `-tags dev` (the `webtyp` dev environment does this). Any other build ignores the variable entirely.
+`DEV_AUTOLOGIN` is opt-in at build time: the dev server must be built with `-tags dev` (the `webtyp` dev environment does this). Any other build ignores the variable entirely. It answers only requests from this machine (`127.0.0.1`/`::1`, read from the socket): a development server opened to the network (`WEBTYP_DEV_NETWORK=1`, to try it from a phone) signs nobody in by itself.

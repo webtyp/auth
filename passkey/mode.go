@@ -26,6 +26,7 @@ func (k Mode) Build(p auth.Ports) (auth.Authenticator, error) {
 		return nil, err
 	}
 	m.limiter = p.Limiter
+	m.proxies = p.Proxies
 	if p.HasAdmin == nil || p.MakeAdmin == nil {
 		return m, nil
 	}

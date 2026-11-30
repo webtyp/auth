@@ -44,7 +44,7 @@ type Ports struct {
 	Report     securityevent.Reporter // where the mode reports what is suspicious
 	DB         *orm.DB                // for a mode with its own tables
 	IDs        model.IDGenerator      // ids for the records a mode creates
-	TrustProxy bool                   // whether X-Forwarded-For may be trusted (see ClientIP)
+	Proxies    TrustedProxies         // which reverse proxies may tell the client's address (see ClientIP)
 	Log        func(...any)           // the app's log, for what the person running the server must read
 	Limiter    RateLimiter            // the app's one limit of sign-in attempts per IP, shared by every mode
 
