@@ -34,7 +34,7 @@ require (
 	webtyp.com/fmt v1.0.4
 	webtyp.com/form v0.4.72
 	webtyp.com/json v0.5.40
-	webtyp.com/jwt v0.1.29
+	webtyp.com/jwt v0.1.47
 	webtyp.com/model v0.2.26
 	webtyp.com/orm v0.12.42
 	webtyp.com/router v0.5.13
