@@ -48,7 +48,7 @@ require (
 	webtyp.com/modfind v0.0.11 // indirect
 	webtyp.com/postgres v0.4.48 // indirect
 	webtyp.com/pwa v0.2.24 // indirect
-	webtyp.com/router v0.5.10 // indirect
+	webtyp.com/router v0.5.11 // indirect
 	webtyp.com/sitec v0.2.112 // indirect
 	webtyp.com/storage v0.2.8 // indirect
 	webtyp.com/svg v0.3.43 // indirect
