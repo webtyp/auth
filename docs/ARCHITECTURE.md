@@ -35,13 +35,17 @@ Rules:
   `ModeWithTables` and `MigrateModes`, `Authenticator`, and the login ports (`SubjectStore`, `SessionIssuer`,
   `IdentityStore`, `StateStore`, `SessionRepo`, `StepUpIssuer`, `PrincipalReader`).
 - `authority`: concrete `Module` implementing the ports; knows no mode. Owns the data models (`user`, `session`,
-  `identity`, `oauth_state` tables), mounts `user` and `me` through `crud`, serves sign-out, gives the modes their
-  `Ports()` and the browser `ReadMe`/`SignOut`,
-  and the session cache. The session cache
+  `identity`, `oauth_state` tables), mounts `user` and `me` through `crud` (`me.MeModel` is declared in `auth/me` and
+  answered by the function `readMe`), serves sign-out, gives the modes their `Ports()`, and the session cache. The
+  browser never imports it. The session cache
   is strictly read-through (`GetSession` loads on miss) and is intentionally not
   pre-warmed on module construction to avoid costly table scans in short-lived isolate
   environments. Schema DDL is reconciled explicitly via `authority.Migrate` at deploy
   time; `New` assumes the schema already exists and performs no database queries.
+- `me`: who the caller is, as the browser reads it — `MeModel`, `Me`, `Read(caller, done)`, `SignOut(done)` and
+  `GrantList`. It holds nothing of the server, so `appkit/browser` imports it instead of `authority` (whose sessions,
+  middleware and `crypto/hmac` would otherwise reach `script.js`). `me.ModuleName` equals `authority.Definition.Name`,
+  checked by `TestMe_ModuleNameIsAuthoritysName`.
 - `oauth2`: OAuth authorization-code flow (begin/callback, state handling).
 - `oauth2/provider/*`: concrete Google and Microsoft protocol adapters.
 - `session/cookie`: the session transport (opaque cookie, per-row `SessionPolicy`).

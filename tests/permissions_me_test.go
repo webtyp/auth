@@ -8,6 +8,7 @@ import (
 
 	"webtyp.com/auth"
 	"webtyp.com/auth/authority"
+	"webtyp.com/auth/me"
 	"webtyp.com/model"
 )
 
@@ -36,7 +37,7 @@ func TestMeComposesPermissions(t *testing.T) {
 		ProjectID: "main",
 	})
 
-	want := authority.MeGrant{Resource: string(resCatalog), Actions: "ru"}
+	want := me.MeGrant{Resource: string(resCatalog), Actions: "ru"}
 	if len(profile.Grants) != 1 || profile.Grants[0] != want {
 		t.Fatalf("grants = %v, want [%v]", profile.Grants, want)
 	}
@@ -52,7 +53,7 @@ func TestMeSendsWildcardAsStored(t *testing.T) {
 		ProjectID: "main",
 	})
 
-	want := authority.MeGrant{Resource: string(model.Wildcard), Actions: "crud"}
+	want := me.MeGrant{Resource: string(model.Wildcard), Actions: "crud"}
 	if len(profile.Grants) != 1 || profile.Grants[0] != want {
 		t.Fatalf("grants = %v, want [%v]", profile.Grants, want)
 	}
@@ -87,7 +88,7 @@ func TestMeClosedByDefault(t *testing.T) {
 }
 
 // meProfile runs the real crud read me as the signed-in user and returns what a client receives.
-func meProfile(t *testing.T, perms *auth.Permissions) *authority.Me {
+func meProfile(t *testing.T, perms *auth.Permissions) *me.Me {
 	t.Helper()
 	db := newTestDB(t)
 	m, err := authority.New(db, auth.Config{IDs: testIDs, Events: &mockPublisher{}, Permissions: perms})
@@ -98,9 +99,9 @@ func meProfile(t *testing.T, perms *auth.Permissions) *authority.Me {
 	if err != nil {
 		t.Fatal(err)
 	}
-	me, err := readMe(m, u.Id)
+	profile, err := readMe(m, u.Id)
 	if err != nil {
 		t.Fatalf("read me: %v", err)
 	}
-	return me
+	return profile
 }

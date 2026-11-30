@@ -5,6 +5,7 @@ package authority
 import (
 	"webtyp.com/model"
 	"webtyp.com/orm"
+	"webtyp.com/auth/me"
 	"webtyp.com/crud"
 	"webtyp.com/time"
 )
@@ -376,101 +377,6 @@ func ReadAllOAuthState(qb *orm.QB) (OAuthStateList, error) {
 	return results, err
 }
 
-type Me struct {
-	Id string
-	Name string
-	Email string
-	Avatar string
-	Grants []MeGrant
-}
-
-func (m *Me) ModelName() string { return "me" }
-
-func (m *Me) Schema() []model.Field { return MeModel.Fields }
-
-func (m *Me) Pointers() []any { return []any{&m.Id, &m.Name, &m.Email, &m.Avatar, &m.Grants} }
-
-func (m *Me) IsNil() bool { return m == nil }
-
-func (m *Me) EncodeFields(w model.FieldWriter) {
-	w.String("id", m.Id)
-	w.String("name", m.Name)
-	w.String("email", m.Email)
-	w.String("avatar", m.Avatar)
-		{
-			arr := w.Array("grants", len(m.Grants))
-			for _, x := range m.Grants {
-				arr.Object(&x)
-			}
-		}
-}
-
-func (m *Me) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("id"); ok { m.Id = v }
-	if v, ok := r.String("name"); ok { m.Name = v }
-	if v, ok := r.String("email"); ok { m.Email = v }
-	if v, ok := r.String("avatar"); ok { m.Avatar = v }
-	if arr, ok := r.Array("grants"); ok {
-		n := arr.Len()
-		m.Grants = make([]MeGrant, n)
-		for i := 0; i < n; i++ {
-			arr.Object(i, &m.Grants[i])
-		}
-	}
-}
-
-type MeList []*Me
-
-func (s *MeList) Len() int             { return len(*s) }
-func (s *MeList) At(i int) model.Fielder { return (*s)[i] }
-func (s *MeList) Append() model.Fielder  { v := &Me{}; *s = append(*s, v); return v }
-func (s *MeList) IsNil() bool          { return s == nil }
-func (s *MeList) EncodeFields(_ model.FieldWriter) {}
-func (s *MeList) DecodeFields(_ model.FieldReader) {}
-
-func (m *Me) Validate(action byte) error {
-	return model.ValidateFields(action, m)
-}
-
-func (*Me) Allow() model.Action     { return MeModel.Allow }
-func (*MeList) Allow() model.Action { return MeModel.Allow }
-
-type MeGrant struct {
-	Resource string
-	Actions string
-}
-
-func (m *MeGrant) ModelName() string { return "me_grant" }
-
-func (m *MeGrant) Schema() []model.Field { return MeGrantModel.Fields }
-
-func (m *MeGrant) Pointers() []any { return []any{&m.Resource, &m.Actions} }
-
-func (m *MeGrant) IsNil() bool { return m == nil }
-
-func (m *MeGrant) EncodeFields(w model.FieldWriter) {
-	w.String("resource", m.Resource)
-	w.String("actions", m.Actions)
-}
-
-func (m *MeGrant) DecodeFields(r model.FieldReader) {
-	if v, ok := r.String("resource"); ok { m.Resource = v }
-	if v, ok := r.String("actions"); ok { m.Actions = v }
-}
-
-type MeGrantList []*MeGrant
-
-func (s *MeGrantList) Len() int             { return len(*s) }
-func (s *MeGrantList) At(i int) model.Fielder { return (*s)[i] }
-func (s *MeGrantList) Append() model.Fielder  { v := &MeGrant{}; *s = append(*s, v); return v }
-func (s *MeGrantList) IsNil() bool          { return s == nil }
-func (s *MeGrantList) EncodeFields(_ model.FieldWriter) {}
-func (s *MeGrantList) DecodeFields(_ model.FieldReader) {}
-
-func (m *MeGrant) Validate(action byte) error {
-	return model.ValidateFields(action, m)
-}
-
 // ModelName is the module identity: Definition.Name.
 const ModelName = "user"
 
@@ -497,7 +403,7 @@ func (m *Module) MountOperations(reg crud.Registry) {
 			return rec.(*User).Delete(a, tx, m)
 		},
 	})
-	reg.AddReadOnlyEntity(&Me{}, func() model.Model { return &Me{} }, func(a crud.CurrentUser, args crud.ReadArgs, filter model.Model) (model.ModelSlice, error) {
-		return (&Me{}).Read(a, filter.(*Me), args, m)
+	reg.AddReadOnlyEntity(&me.Me{}, func() model.Model { return &me.Me{} }, func(a crud.CurrentUser, args crud.ReadArgs, filter model.Model) (model.ModelSlice, error) {
+		return readMe(a, filter.(*me.Me), args, m)
 	})
 }

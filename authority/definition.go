@@ -1,6 +1,7 @@
 package authority
 
 import (
+	"webtyp.com/auth/me"
 	"webtyp.com/input"
 	"webtyp.com/model"
 )
@@ -58,37 +59,14 @@ var OAuthStateModel = model.Definition{
 	},
 }
 
-// MeModel is who the caller is: a read of crud that answers one row, the profile of the signed-in user and the
-// grants they hold in the project. The rule reads the caller from crud.CurrentUser and takes no id, so nobody can
-// read another person's profile. Any signed-in person may read it: DefaultGrants holds that grant and the app applies it to rbac.RoleAuthenticated.
-var MeModel = model.Definition{
-	Name:  "me",
-	Allow: model.Read,
-	Rules: model.Rules{Read: model.AddMyBusinessRule},
-	Fields: model.Fields{
-		{Name: "id", Type: model.Text()},
-		{Name: "name", Type: model.Text()},
-		{Name: "email", Type: model.Text()},
-		{Name: "avatar", Type: model.Text()},
-		{Name: "grants", Type: model.StructSlice(&MeGrantModel)},
-	},
-}
-
-// MeGrantModel is one grant of the caller: the resource and its actions as model.Action.String() writes them ("crud").
-var MeGrantModel = model.Definition{
-	Name: "me_grant",
-	Fields: model.Fields{
-		{Name: "resource", Type: model.Text()},
-		{Name: "actions", Type: model.Text()},
-	},
-}
-
 // Definition declara el módulo: usuarios y «quién soy» por crud; sesiones, identidades y estado OAuth son internas.
+// «Quién soy» (me.MeModel) vive en webtyp.com/auth/me para que el navegador lo lea sin importar este paquete; Name debe
+// ser igual a me.ModuleName.
 var Definition = model.ModuleDefinition{
 	Name:     "user", // el prefijo wire y RBAC de siempre
-	Entities: []model.Definition{UserModel, MeModel, SessionModel, IdentityModel, OAuthStateModel},
+	Entities: []model.Definition{UserModel, me.MeModel, SessionModel, IdentityModel, OAuthStateModel},
 }
 
 // DefaultGrants is what every signed-in person may do with this module: read who they are. The composition root
 // applies it to rbac.RoleAuthenticated, like any module's default grants.
-var DefaultGrants = []model.Grant{{Resource: model.Resource(MeModel.Name), Actions: model.Read}}
+var DefaultGrants = []model.Grant{{Resource: model.Resource(me.MeModel.Name), Actions: model.Read}}

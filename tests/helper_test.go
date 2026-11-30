@@ -9,6 +9,7 @@ import (
 
 	"webtyp.com/auth"
 	"webtyp.com/auth/authority"
+	"webtyp.com/auth/me"
 	"webtyp.com/crud"
 	"webtyp.com/events"
 	"webtyp.com/model"
@@ -85,8 +86,8 @@ func hasSecurityEvent(events []securityevent.Event, kind securityevent.Kind, rea
 var testPolicy = auth.SessionPolicy{Absolute: 3600, Assurance: model.AssuranceSingleFactor}
 
 // readMe reads the entity me through crud, signed in as userID ("" = no session), as the browser does.
-func readMe(m *authority.Module, userID string) (*authority.Me, error) {
-	var rows authority.MeList
+func readMe(m *authority.Module, userID string) (*me.Me, error) {
+	var rows me.MeList
 	var err error
 	op := router.Operation{Module: authority.ModelName, Entity: "me", Action: model.Read}
 	crud.LoopbackActingAs(nil, userID, m).Call(op, &crud.ReadArgs{}, &rows, func(e error) { err = e })
