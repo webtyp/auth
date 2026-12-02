@@ -40,7 +40,7 @@ require (
 	webtyp.com/router v0.5.13
 	webtyp.com/securityevent v0.0.2
 	webtyp.com/server v0.2.148
-	webtyp.com/sitec v0.2.112
+	webtyp.com/sitec v0.2.117
 	webtyp.com/sqlite v0.3.36
 	webtyp.com/time v0.6.7
 	webtyp.com/unixid v0.3.1
