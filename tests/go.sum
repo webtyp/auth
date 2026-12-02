@@ -201,5 +201,5 @@ webtyp.com/user v0.3.14 h1:yS0zNTdEpgx/eMvdG0IbHN9C0zxZHQ3fcnZnuVCJY7A=
 webtyp.com/user v0.3.14/go.mod h1:k7hiWfpNO9Ih2Sgk3EJltNDdgbSIy4QZA+NQmnZFlck=
 webtyp.com/webauthn v0.1.16 h1:JgR4KiUgwnb0wmCTHjayiyWQEhV1BTAzEqeFwnmALZg=
 webtyp.com/webauthn v0.1.16/go.mod h1:U3ea6ePslpyNWtMyweq+NAslSaU+J9v1HYO3tGZwdvQ=
-webtyp.com/widget v0.6.54 h1:ntGOjkCTXSNdvztQZNuLDCIp564xASwQBaHiu8hAZyU=
-webtyp.com/widget v0.6.54/go.mod h1:7+4i0QpmyH/GYiQAliXJgCK3jgTiUfi/p+hzPpSfk8Q=
+webtyp.com/widget v0.6.57 h1:DLCE4vZwYxgVTAgeRPqshAh5MqeKfCbZaWKYqqORhZY=
+webtyp.com/widget v0.6.57/go.mod h1:vkE2Q1du59WwdKsTKAX1wdz24IMPWCslQkg5Ozis6M4=
