@@ -28,7 +28,7 @@ require (
 	webtyp.com/ddl v0.0.59 // indirect
 	webtyp.com/definitioncheck v0.0.10 // indirect
 	webtyp.com/deploy v0.2.120 // indirect
-	webtyp.com/devbrowser v0.6.30 // indirect
+	webtyp.com/devbrowser v0.6.32 // indirect
 	webtyp.com/device v0.1.3 // indirect
 	webtyp.com/dom v0.13.34 // indirect
 	webtyp.com/env v0.1.5 // indirect
