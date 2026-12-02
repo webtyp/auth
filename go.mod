@@ -18,7 +18,7 @@ require (
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.48
 	webtyp.com/lang v0.1.24
-	webtyp.com/model v0.2.27
+	webtyp.com/model v0.2.29
 	webtyp.com/orm v0.12.45
 	webtyp.com/router v0.5.11
 	webtyp.com/securityevent v0.0.2
@@ -34,7 +34,7 @@ require (
 	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/color v0.1.2 // indirect
-	webtyp.com/components v0.8.84 // indirect
+	webtyp.com/components v0.8.85 // indirect
 	webtyp.com/country v0.0.2 // indirect
 	webtyp.com/css v0.4.37 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
