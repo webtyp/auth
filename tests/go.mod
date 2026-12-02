@@ -25,17 +25,17 @@ replace webtyp.com/auth => ..
 
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.146
+	webtyp.com/auth v0.0.147
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crud v0.0.22
 	webtyp.com/crypto v0.0.33
 	webtyp.com/ddl v0.0.59
 	webtyp.com/events v0.1.15
-	webtyp.com/fmt v1.0.4
+	webtyp.com/fmt v1.0.5
 	webtyp.com/form v0.4.72
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.48
-	webtyp.com/model v0.2.26
+	webtyp.com/model v0.2.27
 	webtyp.com/orm v0.12.45
 	webtyp.com/router v0.5.13
 	webtyp.com/securityevent v0.0.2
@@ -77,10 +77,10 @@ require (
 	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/color v0.1.2 // indirect
-	webtyp.com/components v0.8.76 // indirect
+	webtyp.com/components v0.8.83 // indirect
 	webtyp.com/context v0.0.23 // indirect
 	webtyp.com/country v0.0.2 // indirect
-	webtyp.com/css v0.4.30 // indirect
+	webtyp.com/css v0.4.36 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/definitioncheck v0.0.3 // indirect
 	webtyp.com/deploy v0.2.120 // indirect
@@ -110,7 +110,7 @@ require (
 	webtyp.com/svg v0.3.43 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/webauthn v0.1.16 // indirect
-	webtyp.com/widget v0.6.52 // indirect
+	webtyp.com/widget v0.6.54 // indirect
 )
 
 replace webtyp.com/model => ../../model

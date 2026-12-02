@@ -11,14 +11,14 @@ require (
 	webtyp.com/env v0.1.3
 	webtyp.com/events v0.1.15
 	webtyp.com/fetch v0.1.33
-	webtyp.com/fmt v1.0.4
+	webtyp.com/fmt v1.0.5
 	webtyp.com/form v0.4.72
 	webtyp.com/html v0.0.33
 	webtyp.com/input v0.2.5
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.48
 	webtyp.com/lang v0.1.22
-	webtyp.com/model v0.2.26
+	webtyp.com/model v0.2.27
 	webtyp.com/orm v0.12.45
 	webtyp.com/router v0.5.11
 	webtyp.com/securityevent v0.0.2
@@ -27,16 +27,16 @@ require (
 	webtyp.com/user v0.3.13
 	webtyp.com/view v0.6.97
 	webtyp.com/webauthn v0.1.16
-	webtyp.com/widget v0.6.52
+	webtyp.com/widget v0.6.54
 )
 
 require (
 	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/color v0.1.2 // indirect
-	webtyp.com/components v0.8.76 // indirect
+	webtyp.com/components v0.8.83 // indirect
 	webtyp.com/country v0.0.2 // indirect
-	webtyp.com/css v0.4.30 // indirect
+	webtyp.com/css v0.4.36 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/definitioncheck v0.0.3 // indirect
 	webtyp.com/escape v0.1.0 // indirect
