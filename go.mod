@@ -12,8 +12,8 @@ require (
 	webtyp.com/events v0.1.15
 	webtyp.com/fetch v0.1.34
 	webtyp.com/fmt v1.0.5
-	webtyp.com/form v0.4.72
-	webtyp.com/html v0.0.33
+	webtyp.com/form v0.4.85
+	webtyp.com/html v0.0.36
 	webtyp.com/input v0.2.5
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.48
@@ -27,7 +27,7 @@ require (
 	webtyp.com/user v0.3.13
 	webtyp.com/view v0.6.97
 	webtyp.com/webauthn v0.1.16
-	webtyp.com/widget v0.6.58
+	webtyp.com/widget v0.6.59
 )
 
 require (
@@ -35,7 +35,7 @@ require (
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/color v0.1.2 // indirect
-	webtyp.com/components v0.8.85 // indirect
+	webtyp.com/components v0.8.86 // indirect
 	webtyp.com/country v0.0.2 // indirect
 	webtyp.com/css v0.4.38 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
@@ -45,8 +45,9 @@ require (
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.1 // indirect
 	webtyp.com/font v0.0.5 // indirect
-	webtyp.com/icons v0.0.42 // indirect
+	webtyp.com/icons v0.0.47 // indirect
 	webtyp.com/keyring v0.2.9 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/svg v0.3.45 // indirect
+	webtyp.com/widgetstyle v0.0.2 // indirect
 )
