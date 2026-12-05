@@ -99,7 +99,7 @@ require (
 	webtyp.com/icons v0.0.42 // indirect
 	webtyp.com/image v0.1.16 // indirect
 	webtyp.com/input v0.2.5 // indirect
-	webtyp.com/js v0.1.10 // indirect
+	webtyp.com/js v0.1.11 // indirect
 	webtyp.com/keyring v0.2.10 // indirect
 	webtyp.com/lang v0.1.24 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
