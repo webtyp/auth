@@ -48,5 +48,5 @@ require (
 	webtyp.com/icons v0.0.42 // indirect
 	webtyp.com/keyring v0.2.9 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/svg v0.3.43 // indirect
+	webtyp.com/svg v0.3.45 // indirect
 )
