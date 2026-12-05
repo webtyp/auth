@@ -25,7 +25,7 @@ require (
 	webtyp.com/storage v0.2.8
 	webtyp.com/time v0.6.8
 	webtyp.com/user v0.3.13
-	webtyp.com/view v0.6.106
+	webtyp.com/view v0.6.107
 	webtyp.com/webauthn v0.1.16
 	webtyp.com/widget v0.6.59
 )
