@@ -97,7 +97,7 @@ require (
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/html v0.0.34 // indirect
 	webtyp.com/icons v0.0.42 // indirect
-	webtyp.com/image v0.1.16 // indirect
+	webtyp.com/image v0.1.27 // indirect
 	webtyp.com/input v0.2.5 // indirect
 	webtyp.com/js v0.1.11 // indirect
 	webtyp.com/keyring v0.2.10 // indirect
