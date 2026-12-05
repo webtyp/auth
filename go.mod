@@ -1,6 +1,6 @@
 module webtyp.com/auth
 
-go 1.26.8
+go 1.27.4
 
 require (
 	webtyp.com/base64 v0.0.6
@@ -32,11 +32,12 @@ require (
 
 require (
 	webtyp.com/await v0.1.2 // indirect
+	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/color v0.1.2 // indirect
 	webtyp.com/components v0.8.85 // indirect
 	webtyp.com/country v0.0.2 // indirect
-	webtyp.com/css v0.4.37 // indirect
+	webtyp.com/css v0.4.38 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/definitioncheck v0.0.3 // indirect
 	webtyp.com/escape v0.1.0 // indirect
