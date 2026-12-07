@@ -27,7 +27,7 @@ require (
 	webtyp.com/user v0.3.13
 	webtyp.com/view v0.6.113
 	webtyp.com/webauthn v0.1.16
-	webtyp.com/widget v0.6.59
+	webtyp.com/widget v0.6.60
 )
 
 require (
