@@ -7,7 +7,7 @@ require (
 	webtyp.com/crud v0.0.33
 	webtyp.com/crypto v0.0.34
 	webtyp.com/ddl v0.0.62
-	webtyp.com/dom v0.13.37
+	webtyp.com/dom v0.13.38
 	webtyp.com/env v0.1.5
 	webtyp.com/events v0.1.17
 	webtyp.com/fetch v0.1.34

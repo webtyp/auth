@@ -23,7 +23,7 @@ go 1.27.4
 
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.202
+	webtyp.com/auth v0.0.203
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crud v0.0.33
 	webtyp.com/crypto v0.0.34
@@ -84,7 +84,7 @@ require (
 	webtyp.com/definitioncheck v0.0.10 // indirect
 	webtyp.com/deploy v0.2.120 // indirect
 	webtyp.com/device v0.1.3 // indirect
-	webtyp.com/dom v0.13.37 // indirect
+	webtyp.com/dom v0.13.38 // indirect
 	webtyp.com/env v0.1.5 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/fetch v0.1.34 // indirect
