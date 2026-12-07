@@ -23,14 +23,14 @@ go 1.27.4
 
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.190
+	webtyp.com/auth v0.0.192
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crud v0.0.29
 	webtyp.com/crypto v0.0.34
 	webtyp.com/ddl v0.0.62
 	webtyp.com/events v0.1.17
 	webtyp.com/fmt v1.0.5
-	webtyp.com/form v0.4.85
+	webtyp.com/form v0.4.87
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.48
 	webtyp.com/model v0.2.30

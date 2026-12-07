@@ -12,7 +12,7 @@ require (
 	webtyp.com/events v0.1.17
 	webtyp.com/fetch v0.1.34
 	webtyp.com/fmt v1.0.5
-	webtyp.com/form v0.4.85
+	webtyp.com/form v0.4.87
 	webtyp.com/html v0.0.36
 	webtyp.com/input v0.2.9
 	webtyp.com/json v0.5.40
@@ -46,6 +46,7 @@ require (
 	webtyp.com/filetype v0.1.3 // indirect
 	webtyp.com/font v0.0.5 // indirect
 	webtyp.com/icons v0.0.48 // indirect
+	webtyp.com/image v0.1.30 // indirect
 	webtyp.com/keyring v0.2.10 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/svg v0.3.46 // indirect
