@@ -23,7 +23,7 @@ go 1.27.4
 
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.201
+	webtyp.com/auth v0.0.202
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crud v0.0.33
 	webtyp.com/crypto v0.0.34
@@ -35,7 +35,7 @@ require (
 	webtyp.com/jwt v0.1.48
 	webtyp.com/model v0.2.31
 	webtyp.com/orm v0.12.45
-	webtyp.com/router v0.5.18
+	webtyp.com/router v0.5.20
 	webtyp.com/securityevent v0.0.2
 	webtyp.com/server v0.2.150
 	webtyp.com/sitec v0.2.125
