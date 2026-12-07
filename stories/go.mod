@@ -52,7 +52,7 @@ require (
 	webtyp.com/lang v0.1.24 // indirect
 	webtyp.com/mcp v0.3.37 // indirect
 	webtyp.com/minify/v2 v2.25.1 // indirect
-	webtyp.com/model v0.2.29 // indirect
+	webtyp.com/model v0.2.30 // indirect
 	webtyp.com/modfind v0.0.11 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/postgres v0.4.48 // indirect
@@ -60,7 +60,7 @@ require (
 	webtyp.com/router v0.5.15 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
 	webtyp.com/securityevent v0.0.2 // indirect
-	webtyp.com/sitec v0.2.120 // indirect
+	webtyp.com/sitec v0.2.122 // indirect
 	webtyp.com/storage v0.2.8 // indirect
 	webtyp.com/svg v0.3.45 // indirect
 	webtyp.com/time v0.6.8 // indirect
