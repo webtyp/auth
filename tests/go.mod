@@ -23,7 +23,7 @@ go 1.27.4
 
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.184
+	webtyp.com/auth v0.0.185
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crud v0.0.29
 	webtyp.com/crypto v0.0.34
@@ -94,7 +94,7 @@ require (
 	webtyp.com/font v0.0.5 // indirect
 	webtyp.com/goesm v0.1.3 // indirect
 	webtyp.com/html v0.0.36 // indirect
-	webtyp.com/icons v0.0.47 // indirect
+	webtyp.com/icons v0.0.48 // indirect
 	webtyp.com/image v0.1.27 // indirect
 	webtyp.com/input v0.2.9 // indirect
 	webtyp.com/js v0.1.11 // indirect
