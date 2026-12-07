@@ -23,7 +23,7 @@ go 1.27.4
 
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.186
+	webtyp.com/auth v0.0.187
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crud v0.0.29
 	webtyp.com/crypto v0.0.34
@@ -106,7 +106,7 @@ require (
 	webtyp.com/pwa v0.2.24 // indirect
 	webtyp.com/sqlt v0.0.17 // indirect
 	webtyp.com/storage v0.2.9 // indirect
-	webtyp.com/svg v0.3.45 // indirect
+	webtyp.com/svg v0.3.46 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/webauthn v0.1.16 // indirect
 	webtyp.com/widget v0.6.59 // indirect
