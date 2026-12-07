@@ -21,13 +21,11 @@ module webtyp.com/auth/tests
 
 go 1.27.4
 
-replace webtyp.com/auth => ..
-
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.183
+	webtyp.com/auth v0.0.184
 	webtyp.com/base64 v0.0.6
-	webtyp.com/crud v0.0.28
+	webtyp.com/crud v0.0.29
 	webtyp.com/crypto v0.0.34
 	webtyp.com/ddl v0.0.62
 	webtyp.com/events v0.1.17
@@ -37,7 +35,7 @@ require (
 	webtyp.com/jwt v0.1.48
 	webtyp.com/model v0.2.30
 	webtyp.com/orm v0.12.45
-	webtyp.com/router v0.5.17
+	webtyp.com/router v0.5.18
 	webtyp.com/securityevent v0.0.2
 	webtyp.com/server v0.2.150
 	webtyp.com/sitec v0.2.124
@@ -115,8 +113,4 @@ require (
 	webtyp.com/widgetstyle v0.0.2 // indirect
 )
 
-replace webtyp.com/model => ../../model
-
-replace webtyp.com/router => ../../router
-
-replace webtyp.com/crud => ../../crud
+replace webtyp.com/auth => ..
