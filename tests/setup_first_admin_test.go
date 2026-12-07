@@ -11,7 +11,7 @@ import (
 	trustedip "webtyp.com/auth/trusted_ip"
 	"webtyp.com/json"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 const (

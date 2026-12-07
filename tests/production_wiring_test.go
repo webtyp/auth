@@ -13,8 +13,8 @@ import (
 	"webtyp.com/form"
 	"webtyp.com/json"
 	"webtyp.com/model"
-	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend"
+	"webtyp.com/router/backend/mock"
 )
 
 func TestProductionWiring(t *testing.T) {
@@ -144,7 +144,7 @@ func testMountAPI(t *testing.T) {
 	sessID := c.Value
 
 	ctxLogout := &mock.Context{InMethod: "POST", InPath: auth.PathLogout}
-	ctxLogout.SetCookie(router.Cookie{Name: "__Host-test_session", Value: sessID})
+	ctxLogout.SetCookie(backend.Cookie{Name: "__Host-test_session", Value: sessID})
 	r.Invoke("POST", auth.PathLogout, ctxLogout)
 	if ctxLogout.Status != 302 {
 		t.Errorf("POST /logout status: %d", ctxLogout.Status)

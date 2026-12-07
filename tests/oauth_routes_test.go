@@ -9,7 +9,7 @@ import (
 	"webtyp.com/auth/authority"
 	"webtyp.com/auth/oauth2"
 	"webtyp.com/auth/oauth2/provider/google"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 func TestOAuthRoutesMatchExportedPaths(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"webtyp.com/auth/authority"
 	"webtyp.com/auth/oauth2"
 	googlemock "webtyp.com/auth/oauth2/provider/google/mock"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 func isVeltyCl(url string) bool {

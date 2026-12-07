@@ -5,7 +5,7 @@ import (
 
 	"webtyp.com/auth"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 // HostFromAddr must strip the port from a net/http-style "host:port" address

@@ -13,12 +13,13 @@ import (
 	"webtyp.com/json"
 	"webtyp.com/orm"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend"
+	"webtyp.com/router/backend/mock"
 	"webtyp.com/sqlite"
 )
 
 func TestCookieSecurity(t *testing.T) {
-	login := func(m *authority.Module, cookieName, email, pass string) router.Cookie {
+	login := func(m *authority.Module, cookieName, email, pass string) backend.Cookie {
 		r := &mock.Router{}
 		m.MountAPI(r)
 
@@ -71,7 +72,7 @@ func TestCookieSecurity(t *testing.T) {
 		if !c.Secure {
 			t.Errorf("expected Secure=true")
 		}
-		if c.SameSite != router.SameSiteStrict {
+		if c.SameSite != backend.SameSiteStrict {
 			t.Errorf("expected SameSite=Strict, got %v", c.SameSite)
 		}
 		if c.Path != "/" {
@@ -198,7 +199,7 @@ func TestSessionRotation(t *testing.T) {
 		sessNew, _ := m.RotateSession(sessOld.Id, "10.0.0.1", "ua1")
 
 		ctxOld := &mock.Context{}
-		ctxOld.SetCookie(router.Cookie{Name: "__Host-session", Value: sessOld.Id})
+		ctxOld.SetCookie(backend.Cookie{Name: "__Host-session", Value: sessOld.Id})
 		var authID string
 		m.Authenticate()(func(c router.Context) {
 			authID = c.UserID()
@@ -208,7 +209,7 @@ func TestSessionRotation(t *testing.T) {
 		}
 
 		ctxNew := &mock.Context{}
-		ctxNew.SetCookie(router.Cookie{Name: "__Host-session", Value: sessNew.Id})
+		ctxNew.SetCookie(backend.Cookie{Name: "__Host-session", Value: sessNew.Id})
 		m.Authenticate()(func(c router.Context) {
 			authID = c.UserID()
 		})(ctxNew)

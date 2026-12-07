@@ -5,6 +5,7 @@ package tests
 import (
 	"errors"
 	"testing"
+
 	"webtyp.com/securityevent"
 
 	"webtyp.com/auth"
@@ -15,7 +16,8 @@ import (
 	"webtyp.com/jwt"
 	"webtyp.com/model"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend"
+	"webtyp.com/router/backend/mock"
 )
 
 type fakeClientKeys struct {
@@ -207,7 +209,7 @@ func TestClientAssertion(t *testing.T) {
 	}
 
 	reqCtx := &mock.Context{InMethod: "POST", InPath: "/api/token"}
-	reqCtx.SetCookie(router.Cookie{Name: "__Host-session", Value: sess.Id})
+	reqCtx.SetCookie(backend.Cookie{Name: "__Host-session", Value: sess.Id})
 	reqCtx.SetHeader("Authorization", "Bearer invalid")
 
 	var authedUser string

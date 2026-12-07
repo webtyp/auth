@@ -10,7 +10,7 @@ import (
 	"webtyp.com/auth/authority"
 	"webtyp.com/auth/local"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 	"webtyp.com/user"
 )
 

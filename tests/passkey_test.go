@@ -4,6 +4,7 @@ package tests
 
 import (
 	"strings"
+
 	"webtyp.com/securityevent"
 
 	"webtyp.com/fmt"
@@ -23,7 +24,8 @@ import (
 	"webtyp.com/model"
 	"webtyp.com/orm"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend"
+	"webtyp.com/router/backend/mock"
 )
 
 func buildCreateResponse(rpID string, challenge, origin, spki []byte, signCount uint32, credID []byte, flags byte) string {
@@ -93,7 +95,7 @@ type pkEnv struct {
 	pk     *passkey.Module
 	pub    *mockPublisher
 	r      *mock.Router
-	cMain  router.Cookie
+	cMain  backend.Cookie
 	userID string
 }
 

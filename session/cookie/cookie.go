@@ -5,6 +5,7 @@ import (
 	"webtyp.com/fmt"
 	"webtyp.com/model"
 	"webtyp.com/router"
+	"webtyp.com/router/backend"
 )
 
 const (
@@ -53,20 +54,28 @@ func New(repo auth.SessionRepo, o Options) (*Strategy, error) {
 func (s *Strategy) Issue(ctx router.Context, userID string) error {
 	ip := auth.ClientIP(ctx, s.proxies)
 	ua := ctx.GetHeader("User-Agent")
+	cookies, ok := ctx.(backend.Cookies)
+	if !ok {
+		return backend.ErrNoCookies
+	}
 	sess, err := s.repo.CreateSession(userID, ip, ua, s.policy)
 	if err != nil {
 		return err
 	}
-	ctx.SetCookie(router.Cookie{
+	cookies.SetCookie(backend.Cookie{
 		Name: s.name, Value: sess.Id, HttpOnly: true, Secure: true,
-		SameSite: router.SameSiteStrict, MaxAge: int(s.policy.Absolute), Path: "/", // HTTP Max-Age is seconds on the wire
+		SameSite: backend.SameSiteStrict, MaxAge: int(s.policy.Absolute), Path: "/", // HTTP Max-Age is seconds on the wire
 		Domain: s.domain,
 	})
 	return nil
 }
 
 func (s *Strategy) Identify(ctx router.Context) (auth.Principal, error) {
-	c, ok := ctx.Cookie(s.name)
+	cookies, ok := ctx.(backend.Cookies)
+	if !ok {
+		return auth.Principal{}, backend.ErrNoCookies
+	}
+	c, ok := cookies.Cookie(s.name)
 	if !ok {
 		return auth.Principal{}, auth.ErrSessionExpired
 	}
@@ -85,11 +94,15 @@ func (s *Strategy) Identify(ctx router.Context) (auth.Principal, error) {
 // Path and Domain it was set with: a cookie set with a Domain cannot be
 // cleared without it.
 func (s *Strategy) Revoke(ctx router.Context) error {
-	if c, ok := ctx.Cookie(s.name); ok {
+	cookies, ok := ctx.(backend.Cookies)
+	if !ok {
+		return backend.ErrNoCookies
+	}
+	if c, ok := cookies.Cookie(s.name); ok {
 		s.repo.DeleteSession(c.Value)
 	}
 	// Same flags as Issue: a browser ignores clearing a __Host- cookie without Secure (SECURITY B1).
-	ctx.SetCookie(router.Cookie{Name: s.name, Value: "", Path: "/", Domain: s.domain, MaxAge: -1, HttpOnly: true, Secure: true, SameSite: router.SameSiteStrict})
+	cookies.SetCookie(backend.Cookie{Name: s.name, Value: "", Path: "/", Domain: s.domain, MaxAge: -1, HttpOnly: true, Secure: true, SameSite: backend.SameSiteStrict})
 	return nil
 }
 

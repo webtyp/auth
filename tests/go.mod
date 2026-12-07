@@ -25,9 +25,9 @@ replace webtyp.com/auth => ..
 
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.180
+	webtyp.com/auth v0.0.181
 	webtyp.com/base64 v0.0.6
-	webtyp.com/crud v0.0.27
+	webtyp.com/crud v0.0.28
 	webtyp.com/crypto v0.0.34
 	webtyp.com/ddl v0.0.62
 	webtyp.com/events v0.1.15
@@ -37,9 +37,9 @@ require (
 	webtyp.com/jwt v0.1.48
 	webtyp.com/model v0.2.30
 	webtyp.com/orm v0.12.45
-	webtyp.com/router v0.5.16
+	webtyp.com/router v0.5.17
 	webtyp.com/securityevent v0.0.2
-	webtyp.com/server v0.2.148
+	webtyp.com/server v0.2.150
 	webtyp.com/sitec v0.2.122
 	webtyp.com/sqlite v0.3.36
 	webtyp.com/time v0.6.8
@@ -77,17 +77,17 @@ require (
 	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
-	webtyp.com/color v0.1.2 // indirect
+	webtyp.com/color v0.1.6 // indirect
 	webtyp.com/components v0.8.86 // indirect
 	webtyp.com/context v0.0.23 // indirect
 	webtyp.com/country v0.0.2 // indirect
 	webtyp.com/css v0.4.38 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
-	webtyp.com/definitioncheck v0.0.3 // indirect
+	webtyp.com/definitioncheck v0.0.10 // indirect
 	webtyp.com/deploy v0.2.120 // indirect
 	webtyp.com/device v0.1.3 // indirect
 	webtyp.com/dom v0.13.35 // indirect
-	webtyp.com/env v0.1.3 // indirect
+	webtyp.com/env v0.1.5 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/fetch v0.1.34 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
@@ -116,3 +116,7 @@ require (
 )
 
 replace webtyp.com/model => ../../model
+
+replace webtyp.com/router => ../../router
+
+replace webtyp.com/crud => ../../crud

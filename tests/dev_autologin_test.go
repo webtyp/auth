@@ -5,6 +5,7 @@ package tests
 import (
 	"sync/atomic"
 	"testing"
+
 	"webtyp.com/securityevent"
 
 	"webtyp.com/auth"
@@ -12,7 +13,8 @@ import (
 	emailpassword "webtyp.com/auth/email_password"
 	trustedip "webtyp.com/auth/trusted_ip"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend"
+	"webtyp.com/router/backend/mock"
 )
 
 // devLoopbackIP is the developer's own machine: DEV_AUTOLOGIN answers only callers from 127.0.0.1/::1 (SECURITY D15).
@@ -115,7 +117,7 @@ func TestDevAutologin_Cases(t *testing.T) {
 		})
 
 		reqCtx2 := &mock.Context{}
-		reqCtx2.SetCookie(router.Cookie{Name: "__Host-dev_session", Value: c.Value})
+		reqCtx2.SetCookie(backend.Cookie{Name: "__Host-dev_session", Value: c.Value})
 		reqCtx2.SetValue("RemoteAddr", devLoopbackIP+":54321")
 		handler2(reqCtx2)
 

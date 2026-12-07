@@ -15,7 +15,7 @@ import (
 	"webtyp.com/crypto/asym"
 	"webtyp.com/model"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 func TestInternetDoor_RUTLoginNotFound(t *testing.T) {

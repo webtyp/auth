@@ -3,6 +3,7 @@ package oauth2
 import (
 	"webtyp.com/auth"
 	"webtyp.com/router"
+	"webtyp.com/router/backend"
 	"webtyp.com/securityevent"
 )
 
@@ -103,6 +104,11 @@ func (a *Authenticator) Mount(r router.Router) {
 		providerName := p.Name()
 
 		r.Get(auth.PathOAuthStart(providerName), func(ctx router.Context) {
+			cookies, ok := ctx.(backend.Cookies)
+			if !ok {
+				router.WriteError(ctx, backend.ErrNoCookies)
+				return
+			}
 			state, nonce, err := a.states.CreateState(providerName)
 			if err != nil {
 				ctx.WriteStatus(500)
@@ -113,19 +119,19 @@ func (a *Authenticator) Mount(r router.Router) {
 				ctx.WriteStatus(500)
 				return
 			}
-			ctx.SetCookie(router.Cookie{
+			cookies.SetCookie(backend.Cookie{
 				Name: oauthNonceCookie, Value: nonce, HttpOnly: true, Secure: true,
-				SameSite: router.SameSiteLax, MaxAge: oauthCookieMaxAge, Path: "/",
+				SameSite: backend.SameSiteLax, MaxAge: oauthCookieMaxAge, Path: "/",
 			})
-			ctx.SetCookie(router.Cookie{
+			cookies.SetCookie(backend.Cookie{
 				Name: oauthPKCECookie, Value: verifier, HttpOnly: true, Secure: true,
-				SameSite: router.SameSiteLax, MaxAge: oauthCookieMaxAge, Path: "/",
+				SameSite: backend.SameSiteLax, MaxAge: oauthCookieMaxAge, Path: "/",
 			})
 			if a.isAllowedRedirect != nil {
 				if redirectURI, ok := router.QueryReader(ctx.RawQuery()).String("redirect_uri"); ok && a.isAllowedRedirect(redirectURI) {
-					ctx.SetCookie(router.Cookie{
+					cookies.SetCookie(backend.Cookie{
 						Name: oauthRedirectCookie, Value: redirectURI, HttpOnly: true, Secure: true,
-						SameSite: router.SameSiteLax, MaxAge: oauthCookieMaxAge, Path: "/",
+						SameSite: backend.SameSiteLax, MaxAge: oauthCookieMaxAge, Path: "/",
 					})
 				}
 			}
@@ -134,25 +140,30 @@ func (a *Authenticator) Mount(r router.Router) {
 		}).Public()
 
 		r.Get(auth.PathOAuthCallback(providerName), func(ctx router.Context) {
+			cookies, ok := ctx.(backend.Cookies)
+			if !ok {
+				router.WriteError(ctx, backend.ErrNoCookies)
+				return
+			}
 			query := router.QueryReader(ctx.RawQuery())
 			state, _ := query.String("state")
 			code, _ := query.String("code")
 
 			var nonce string
-			if c, ok := ctx.Cookie(oauthNonceCookie); ok {
+			if c, ok := cookies.Cookie(oauthNonceCookie); ok {
 				nonce = c.Value
 			}
-			ctx.SetCookie(router.Cookie{
+			cookies.SetCookie(backend.Cookie{
 				Name: oauthNonceCookie, Value: "", HttpOnly: true, Secure: true,
-				SameSite: router.SameSiteLax, MaxAge: -1, Path: "/",
+				SameSite: backend.SameSiteLax, MaxAge: -1, Path: "/",
 			})
 			var verifier string
-			if c, ok := ctx.Cookie(oauthPKCECookie); ok {
+			if c, ok := cookies.Cookie(oauthPKCECookie); ok {
 				verifier = c.Value
 			}
-			ctx.SetCookie(router.Cookie{
+			cookies.SetCookie(backend.Cookie{
 				Name: oauthPKCECookie, Value: "", HttpOnly: true, Secure: true,
-				SameSite: router.SameSiteLax, MaxAge: -1, Path: "/",
+				SameSite: backend.SameSiteLax, MaxAge: -1, Path: "/",
 			})
 
 			if err := a.states.ConsumeState(state, nonce, providerName); err != nil {
@@ -238,10 +249,10 @@ func (a *Authenticator) Mount(r router.Router) {
 
 			location := afterLogin
 			if a.isAllowedRedirect != nil {
-				if c, ok := ctx.Cookie(oauthRedirectCookie); ok && a.isAllowedRedirect(c.Value) {
+				if c, ok := cookies.Cookie(oauthRedirectCookie); ok && a.isAllowedRedirect(c.Value) {
 					location = c.Value
 					// Clear it: a one-shot cookie, not a lingering redirect target.
-					ctx.SetCookie(router.Cookie{Name: oauthRedirectCookie, Value: "", MaxAge: -1, Path: "/"})
+					cookies.SetCookie(backend.Cookie{Name: oauthRedirectCookie, Value: "", MaxAge: -1, Path: "/"})
 				}
 			}
 			ctx.SetHeader("Location", location)

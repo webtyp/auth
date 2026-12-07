@@ -9,7 +9,7 @@ import (
 	"webtyp.com/auth/authority"
 	trustedip "webtyp.com/auth/trusted_ip"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 func TestDevAutologin_OffWithoutDevTag(t *testing.T) {

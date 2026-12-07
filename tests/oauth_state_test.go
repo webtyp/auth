@@ -5,6 +5,7 @@ package tests
 import (
 	"strings"
 	"testing"
+
 	"webtyp.com/securityevent"
 
 	"webtyp.com/auth"
@@ -12,8 +13,8 @@ import (
 	"webtyp.com/auth/oauth2"
 	"webtyp.com/ddl"
 	"webtyp.com/orm"
-	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend"
+	"webtyp.com/router/backend/mock"
 	"webtyp.com/sqlite"
 )
 
@@ -80,7 +81,7 @@ func TestOAuthCallbackRejectsForeignNonce(t *testing.T) {
 
 	// Callback with foreign nonce
 	ctxCallback := &mock.Context{InMethod: "GET", InPath: "/oauth/callback/google?state=" + state + "&code=mockcode"}
-	ctxCallback.SetCookie(router.Cookie{Name: "oauth_nonce", Value: "wrong_foreign_nonce"})
+	ctxCallback.SetCookie(backend.Cookie{Name: "oauth_nonce", Value: "wrong_foreign_nonce"})
 	r.Invoke("GET", "/oauth/callback/google", ctxCallback)
 
 	if ctxCallback.Status != 401 {

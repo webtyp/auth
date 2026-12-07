@@ -10,7 +10,7 @@ import (
 	"webtyp.com/auth/authority"
 	emailpassword "webtyp.com/auth/email_password"
 	"webtyp.com/json"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 func TestOWASP(t *testing.T) {

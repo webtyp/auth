@@ -9,7 +9,7 @@ import (
 	"webtyp.com/auth/authority"
 	"webtyp.com/auth/session/cookie"
 	"webtyp.com/model"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 func TestLogout_RevokesBothSessions(t *testing.T) {

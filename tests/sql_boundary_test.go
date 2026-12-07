@@ -9,7 +9,7 @@ import (
 	"webtyp.com/auth/authority"
 	emailpassword "webtyp.com/auth/email_password"
 	trustedip "webtyp.com/auth/trusted_ip"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend/mock"
 )
 
 func TestSQLBoundary(t *testing.T) {

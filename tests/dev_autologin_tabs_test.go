@@ -10,7 +10,8 @@ import (
 	trustedip "webtyp.com/auth/trusted_ip"
 	"webtyp.com/model"
 	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend"
+	"webtyp.com/router/backend/mock"
 )
 
 const devSecondRUT = "11111111-1" // valid checksum
@@ -149,7 +150,7 @@ func TestDevAutologin_SingleObjectStillWorks(t *testing.T) {
 
 func TestDevAutologin_InvalidValueIsIgnored(t *testing.T) {
 	invalid := []string{
-		`[{"code":"x"} {"code":"y"}]`, // missing comma
+		`[{"code":"x"} {"code":"y"}]`,                // missing comma
 		`[{"code":"a"}, {"code":"b", {"code":"c"}}]`, // object never closed, the next one inside it
 		`[]`,
 		`["x"]`,
@@ -179,7 +180,7 @@ func TestDevAutologin_InvalidValueIsIgnored(t *testing.T) {
 
 // devRequestWith runs Authenticate for host with the given cookies and returns
 // who it resolved to, how strongly, and the request (to read issued cookies).
-func devRequestWith(m *authority.Module, host string, cookies ...router.Cookie) (string, model.Assurance, *mock.Context) {
+func devRequestWith(m *authority.Module, host string, cookies ...backend.Cookie) (string, model.Assurance, *mock.Context) {
 	var who string
 	var level model.Assurance
 	ctx := &mock.Context{}

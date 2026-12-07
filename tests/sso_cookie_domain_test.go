@@ -8,8 +8,8 @@ import (
 	"webtyp.com/auth"
 	"webtyp.com/auth/authority"
 	"webtyp.com/auth/session/cookie"
-	"webtyp.com/router"
-	"webtyp.com/router/mock"
+	"webtyp.com/router/backend"
+	"webtyp.com/router/backend/mock"
 )
 
 func TestWithDomain_Issue(t *testing.T) {
@@ -126,7 +126,7 @@ func TestWithDomain_SameSiteStays(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, _ := ctx.Cookie("session")
-	if c.SameSite != router.SameSiteStrict {
+	if c.SameSite != backend.SameSiteStrict {
 		t.Errorf("SameSite: got %v, want Strict", c.SameSite)
 	}
 }
