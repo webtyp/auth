@@ -25,12 +25,12 @@ replace webtyp.com/auth => ..
 
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.181
+	webtyp.com/auth v0.0.182
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crud v0.0.28
 	webtyp.com/crypto v0.0.34
 	webtyp.com/ddl v0.0.62
-	webtyp.com/events v0.1.15
+	webtyp.com/events v0.1.17
 	webtyp.com/fmt v1.0.5
 	webtyp.com/form v0.4.85
 	webtyp.com/json v0.5.40

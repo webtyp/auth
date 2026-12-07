@@ -9,7 +9,7 @@ require (
 	webtyp.com/ddl v0.0.62
 	webtyp.com/dom v0.13.35
 	webtyp.com/env v0.1.5
-	webtyp.com/events v0.1.15
+	webtyp.com/events v0.1.17
 	webtyp.com/fetch v0.1.34
 	webtyp.com/fmt v1.0.5
 	webtyp.com/form v0.4.85
