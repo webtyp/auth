@@ -6,7 +6,7 @@ require (
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crud v0.0.23
 	webtyp.com/crypto v0.0.34
-	webtyp.com/ddl v0.0.59
+	webtyp.com/ddl v0.0.62
 	webtyp.com/dom v0.13.35
 	webtyp.com/env v0.1.3
 	webtyp.com/events v0.1.15
