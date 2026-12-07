@@ -71,7 +71,7 @@ require (
 	modernc.org/libc v1.75.6 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
-	webtyp.com/artifacts v0.1.1 // indirect
+	webtyp.com/artifacts v0.1.20 // indirect
 	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
