@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	webtyp.com/base64 v0.0.6
-	webtyp.com/crud v0.0.26
+	webtyp.com/crud v0.0.27
 	webtyp.com/crypto v0.0.34
 	webtyp.com/ddl v0.0.62
 	webtyp.com/dom v0.13.35
