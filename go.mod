@@ -37,7 +37,7 @@ require (
 	webtyp.com/color v0.1.6 // indirect
 	webtyp.com/components v0.8.94 // indirect
 	webtyp.com/country v0.0.2 // indirect
-	webtyp.com/css v0.4.38 // indirect
+	webtyp.com/css v0.4.39 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/definitioncheck v0.0.10 // indirect
 	webtyp.com/escape v0.1.0 // indirect
