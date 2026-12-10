@@ -26,7 +26,7 @@ require (
 	webtyp.com/storage v0.2.9
 	webtyp.com/time v0.6.8
 	webtyp.com/user v0.3.13
-	webtyp.com/view v0.6.118
+	webtyp.com/view v0.6.121
 	webtyp.com/webauthn v0.1.16
 	webtyp.com/widget v0.6.60
 )
@@ -40,6 +40,7 @@ require (
 	webtyp.com/css v0.4.39 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/definitioncheck v0.0.14 // indirect
+	webtyp.com/document v0.0.3 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
