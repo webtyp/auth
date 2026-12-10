@@ -46,7 +46,7 @@ require (
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/font v0.0.5 // indirect
-	webtyp.com/icons v0.0.48 // indirect
+	webtyp.com/icons v0.0.55 // indirect
 	webtyp.com/image v0.1.30 // indirect
 	webtyp.com/keyring v0.2.10 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
