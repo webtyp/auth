@@ -4,7 +4,6 @@ package authority
 
 import (
 	"webtyp.com/model"
-	"webtyp.com/orm"
 	"webtyp.com/auth/me"
 	"webtyp.com/crud"
 	"webtyp.com/time"
@@ -84,23 +83,6 @@ var User_ = struct {
 	Status: "status",
 	Avatar: "avatar",
 	CreatedAt: "created_at",
-}
-
-func ReadOneUser(qb *orm.QB, model *User) (*User, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllUser(qb *orm.QB) (UserList, error) {
-	var results UserList
-	err := qb.ReadAll(
-		func() model.Model { return &User{} },
-		func(m model.Model) { results = append(results, m.(*User)) },
-	)
-	return results, err
 }
 
 type Session struct {
@@ -185,23 +167,6 @@ var Session_ = struct {
 	Assurance: "assurance",
 }
 
-func ReadOneSession(qb *orm.QB, model *Session) (*Session, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllSession(qb *orm.QB) (SessionList, error) {
-	var results SessionList
-	err := qb.ReadAll(
-		func() model.Model { return &Session{} },
-		func(m model.Model) { results = append(results, m.(*Session)) },
-	)
-	return results, err
-}
-
 func (m *Session) SchemaExt() []model.FieldExt {
 	return []model.FieldExt{
 		{Field: SessionModel.Fields[1], Ref: "user", RefColumn: "id", OnDelete: ""},
@@ -275,23 +240,6 @@ var Identity_ = struct {
 	CreatedAt: "created_at",
 }
 
-func ReadOneIdentity(qb *orm.QB, model *Identity) (*Identity, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllIdentity(qb *orm.QB) (IdentityList, error) {
-	var results IdentityList
-	err := qb.ReadAll(
-		func() model.Model { return &Identity{} },
-		func(m model.Model) { results = append(results, m.(*Identity)) },
-	)
-	return results, err
-}
-
 func (m *Identity) SchemaExt() []model.FieldExt {
 	return []model.FieldExt{
 		{Field: IdentityModel.Fields[1], Ref: "user", RefColumn: "id", OnDelete: ""},
@@ -358,23 +306,6 @@ var OAuthState_ = struct {
 	Provider: "provider",
 	ExpiresAt: "expires_at",
 	CreatedAt: "created_at",
-}
-
-func ReadOneOAuthState(qb *orm.QB, model *OAuthState) (*OAuthState, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllOAuthState(qb *orm.QB) (OAuthStateList, error) {
-	var results OAuthStateList
-	err := qb.ReadAll(
-		func() model.Model { return &OAuthState{} },
-		func(m model.Model) { results = append(results, m.(*OAuthState)) },
-	)
-	return results, err
 }
 
 // ModelName is the module identity: Definition.Name.

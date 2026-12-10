@@ -131,7 +131,8 @@ func (m *Module) consumeChallenge(userID, purpose string) ([]byte, bool) {
 	qb := m.db.Query(&PasskeyChallenge{}).
 		Where(PasskeyChallenge_.UserId).Eq(userID).
 		Where(PasskeyChallenge_.Purpose).Eq(purpose)
-	rows, err := ReadAllPasskeyChallenge(qb)
+	var rows PasskeyChallengeList
+	err := qb.ReadList(&rows)
 	if err != nil {
 		return nil, false
 	}
@@ -159,7 +160,8 @@ func (m *Module) purgeExpiredAnonymous() {
 	qb := m.db.Query(&PasskeyChallenge{}).
 		Where(PasskeyChallenge_.UserId).Eq(anonymous).
 		Where(PasskeyChallenge_.Purpose).Eq(purposeVerify)
-	rows, err := ReadAllPasskeyChallenge(qb)
+	var rows PasskeyChallengeList
+	err := qb.ReadList(&rows)
 	if err != nil {
 		return
 	}
@@ -179,7 +181,8 @@ func (m *Module) consumeAnonymousChallenge(chal []byte) bool {
 		Where(PasskeyChallenge_.Id).Eq(id).
 		Where(PasskeyChallenge_.UserId).Eq(anonymous).
 		Where(PasskeyChallenge_.Purpose).Eq(purposeVerify)
-	rows, err := ReadAllPasskeyChallenge(qb)
+	var rows PasskeyChallengeList
+	err := qb.ReadList(&rows)
 	if err != nil || len(rows) == 0 {
 		return false
 	}
@@ -190,12 +193,15 @@ func (m *Module) consumeAnonymousChallenge(chal []byte) bool {
 
 func (m *Module) credentialsOf(userID string) (PasskeyCredentialList, error) {
 	qb := m.db.Query(&PasskeyCredential{}).Where(PasskeyCredential_.UserId).Eq(userID)
-	return ReadAllPasskeyCredential(qb)
+	var list PasskeyCredentialList
+	err := qb.ReadList(&list)
+	return list, err
 }
 
 func (m *Module) credential(id string) (*PasskeyCredential, bool) {
 	qb := m.db.Query(&PasskeyCredential{}).Where(PasskeyCredential_.Id).Eq(id)
-	rows, err := ReadAllPasskeyCredential(qb)
+	var rows PasskeyCredentialList
+	err := qb.ReadList(&rows)
 	if err != nil || len(rows) == 0 {
 		return nil, false
 	}

@@ -181,7 +181,8 @@ func (m *Module) ReactivateUser(id string) error { return reactivateUser(m.db, m
 // PurgeSessionsByUser deletes all sessions belonging to userID from cache and DB.
 func (m *Module) PurgeSessionsByUser(userID string) error {
 	qb := m.db.Query(&Session{}).Where(Session_.UserId).Eq(userID)
-	sessions, err := ReadAllSession(qb)
+	var sessions SessionList
+	err := qb.ReadList(&sessions)
 	if err != nil {
 		return err
 	}

@@ -51,7 +51,8 @@ func TestSlidingSessionExtendsOnActivity(t *testing.T) {
 	// The slide must reach storage: the cache is per-isolate and a Worker
 	// that evicts it would otherwise resurrect the old expiry.
 	qb := db.Query(&authority.Session{}).Where(authority.Session_.Id).Eq(sessionRowKey(sess.Id))
-	rows, err := authority.ReadAllSession(qb)
+	var rows authority.SessionList
+	err = qb.ReadList(&rows)
 	if err != nil || len(rows) == 0 {
 		t.Fatalf("session row unreadable: %v", err)
 	}

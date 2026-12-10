@@ -43,7 +43,8 @@ func getUser(db *orm.DB, cache *userCache, id string) (auth.User, error) {
 	}
 
 	qb := db.Query(&User{}).Where(User_.Id).Eq(id)
-	results, err := ReadAllUser(qb)
+	var results UserList
+	err := qb.ReadList(&results)
 	if err != nil {
 		return auth.User{}, err
 	}
@@ -70,7 +71,8 @@ func getUserByEmail(db *orm.DB, cache *userCache, email string) (auth.User, erro
 	}
 
 	qb := db.Query(&User{}).Where(User_.Email).Eq(email)
-	results, err := ReadAllUser(qb)
+	var results UserList
+	err := qb.ReadList(&results)
 	if err != nil {
 		return auth.User{}, err
 	}
@@ -94,7 +96,8 @@ func updateUserAvatar(db *orm.DB, cache *userCache, id, avatar string) error {
 		cache.Delete(id)
 	}
 	qb := db.Query(&User{}).Where(User_.Id).Eq(id)
-	results, err := ReadAllUser(qb)
+	var results UserList
+	err := qb.ReadList(&results)
 	if err != nil || len(results) == 0 {
 		return auth.ErrNotFound
 	}
@@ -108,7 +111,8 @@ func suspendUser(db *orm.DB, cache *userCache, id string) error {
 		cache.Delete(id)
 	}
 	qb := db.Query(&User{}).Where(User_.Id).Eq(id)
-	results, err := ReadAllUser(qb)
+	var results UserList
+	err := qb.ReadList(&results)
 	if err != nil || len(results) == 0 {
 		return auth.ErrNotFound
 	}
@@ -122,7 +126,8 @@ func reactivateUser(db *orm.DB, cache *userCache, id string) error {
 		cache.Delete(id)
 	}
 	qb := db.Query(&User{}).Where(User_.Id).Eq(id)
-	results, err := ReadAllUser(qb)
+	var results UserList
+	err := qb.ReadList(&results)
 	if err != nil || len(results) == 0 {
 		return auth.ErrNotFound
 	}
@@ -140,7 +145,8 @@ func listUsers(db *orm.DB, search, after string, limit int64) ([]auth.User, erro
 		qb = qb.Where(User_.Id).Gt(after)
 	}
 	qb = qb.OrderBy(User_.Id).Asc().Limit(int(limit))
-	users, err := ReadAllUser(qb)
+	var users UserList
+	err := qb.ReadList(&users)
 	if err != nil {
 		return nil, err
 	}

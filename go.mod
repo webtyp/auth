@@ -3,10 +3,11 @@ module webtyp.com/auth
 go 1.27.4
 
 require (
+	webtyp.com/await v0.1.2
 	webtyp.com/base64 v0.0.6
-	webtyp.com/crud v0.0.34
+	webtyp.com/crud v0.0.42
 	webtyp.com/crypto v0.0.34
-	webtyp.com/ddl v0.0.62
+	webtyp.com/ddl v0.0.64
 	webtyp.com/dom v0.13.39
 	webtyp.com/env v0.1.5
 	webtyp.com/events v0.1.17
@@ -18,9 +19,9 @@ require (
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.48
 	webtyp.com/lang v0.1.25
-	webtyp.com/model v0.2.32
-	webtyp.com/orm v0.12.45
-	webtyp.com/router v0.5.22
+	webtyp.com/model v0.2.33
+	webtyp.com/orm v0.12.66
+	webtyp.com/router v0.5.23
 	webtyp.com/securityevent v0.0.2
 	webtyp.com/storage v0.2.9
 	webtyp.com/time v0.6.8
@@ -31,7 +32,6 @@ require (
 )
 
 require (
-	webtyp.com/await v0.1.2 // indirect
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/color v0.1.6 // indirect
@@ -50,5 +50,6 @@ require (
 	webtyp.com/keyring v0.2.10 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/svg v0.3.46 // indirect
+	webtyp.com/unixid v0.3.6 // indirect
 	webtyp.com/widgetstyle v0.0.4 // indirect
 )

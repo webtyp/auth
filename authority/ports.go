@@ -95,7 +95,8 @@ func (m *Module) ConsumeState(state, nonce, provider string) error {
 // periodically from a cron-like task in the consuming app.
 func (m *Module) PurgeExpiredOAuthStates() error {
 	qb := m.db.Query(&OAuthState{}).Where(OAuthState_.ExpiresAt).Lt(time.NowUnix())
-	states, _ := ReadAllOAuthState(qb)
+	var states OAuthStateList
+	_ = qb.ReadList(&states)
 	for _, s := range states {
 		m.db.Delete(s, orm.Eq(OAuthState_.State, s.State))
 	}
@@ -153,7 +154,8 @@ func (m *Module) GetOrCreateSubject(id user.SubjectID, email, name, avatar strin
 
 func consumeState(db *orm.DB, m *Module, state, nonce, provider string) error {
 	qb := db.Query(&OAuthState{}).Where(OAuthState_.State).Eq(state)
-	results, err := ReadAllOAuthState(qb)
+	var results OAuthStateList
+	err := qb.ReadList(&results)
 	if err != nil {
 		return err
 	}

@@ -35,6 +35,7 @@ flowchart TD
 - `session/cookie` — Session transport: an opaque cookie over the session table, with a per-session `SessionPolicy` (absolute cap, idle limit, assurance).
 - `passkey` — WebAuthn authenticator: enrollment and a step-up session (`AssuranceMultiFactor`) after a verified passkey.
 - `clientassertion` — Machine clients: `private_key_jwt` (RFC 7523) bearer assertions become principals.
+- `devicepermit` — not a way to sign in: `devicepermit.Mode{}` lets a device deliver, for 7 days, what a signed-in person wrote on it while offline, signed with a key that never leaves the device. The browser side is `devicepermit/frontend` (`Renew` when the person is signed in, `Forget` when they sign out, `Signer` for `dbsync`).
 - `cfaccess` — Cloudflare Access: identifies each request by the signed `Cf-Access-Jwt-Assertion` (RS256, issuer, audience), mapping the verified e-mail to a user.
 - `trusted_ip` — Sign-in with a RUT from a device the app's register trusts (`trustedip.Mode{Devices}`); owns the RUT
   (`RegisterRUT`, `UnregisterRUT`) and its entry screen.

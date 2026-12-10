@@ -181,7 +181,8 @@ func (m *Module) GetSession(id string) (auth.Session, error) {
 	s, ok := m.cache.get(key)
 	if !ok {
 		qb := m.db.Query(&Session{}).Where(Session_.Id).Eq(key)
-		results, err := ReadAllSession(qb)
+		var results SessionList
+		err := qb.ReadList(&results)
 		if err != nil {
 			return auth.Session{}, err
 		}
@@ -228,7 +229,8 @@ func (m *Module) DeleteSession(id string) error {
 	key := sessionKey(id)
 	m.cache.delete(key)
 	qb := m.db.Query(&Session{}).Where(Session_.Id).Eq(key)
-	results, err := ReadAllSession(qb)
+	var results SessionList
+	err := qb.ReadList(&results)
 	if err == nil && len(results) > 0 {
 		return m.db.Delete(results[0], orm.Eq(Session_.Id, results[0].Id))
 	}
@@ -249,7 +251,8 @@ func (m *Module) PurgeExpiredSessions() error {
 	m.cache.mu.Unlock()
 
 	qb := m.db.Query(&Session{}).Where(Session_.ExpiresAt).Lt(now)
-	sessions, _ := ReadAllSession(qb)
+	var sessions SessionList
+	_ = qb.ReadList(&sessions)
 	for _, s := range sessions {
 		m.db.Delete(s, orm.Eq(Session_.Id, s.Id))
 	}

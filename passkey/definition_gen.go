@@ -4,7 +4,6 @@ package passkey
 
 import (
 	"webtyp.com/model"
-	"webtyp.com/orm"
 	"webtyp.com/time"
 )
 
@@ -75,23 +74,6 @@ var PasskeyCredential_ = struct {
 	LastUsedAt: "last_used_at",
 }
 
-func ReadOnePasskeyCredential(qb *orm.QB, model *PasskeyCredential) (*PasskeyCredential, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllPasskeyCredential(qb *orm.QB) (PasskeyCredentialList, error) {
-	var results PasskeyCredentialList
-	err := qb.ReadAll(
-		func() model.Model { return &PasskeyCredential{} },
-		func(m model.Model) { results = append(results, m.(*PasskeyCredential)) },
-	)
-	return results, err
-}
-
 type PasskeyChallenge struct {
 	Id string
 	UserId string
@@ -147,22 +129,5 @@ var PasskeyChallenge_ = struct {
 	UserId: "user_id",
 	Purpose: "purpose",
 	ExpiresAt: "expires_at",
-}
-
-func ReadOnePasskeyChallenge(qb *orm.QB, model *PasskeyChallenge) (*PasskeyChallenge, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllPasskeyChallenge(qb *orm.QB) (PasskeyChallengeList, error) {
-	var results PasskeyChallengeList
-	err := qb.ReadAll(
-		func() model.Model { return &PasskeyChallenge{} },
-		func(m model.Model) { results = append(results, m.(*PasskeyChallenge)) },
-	)
-	return results, err
 }
 

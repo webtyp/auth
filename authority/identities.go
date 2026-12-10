@@ -11,7 +11,8 @@ import (
 func createIdentity(db *orm.DB, ids model.IDGenerator, userID, provider, providerID, email string) error {
 	// Verify user exists to enforce relationship before insert
 	qb := db.Query(&User{}).Where(User_.Id).Eq(userID)
-	users, errRead := ReadAllUser(qb)
+	var users UserList
+	errRead := qb.ReadList(&users)
 	if errRead != nil || len(users) == 0 {
 		return auth.ErrNotFound
 	}
@@ -42,7 +43,8 @@ func getIdentityByProvider(db *orm.DB, provider, providerID string) (auth.Identi
 		Where(Identity_.Provider).Eq(provider).
 		Where(Identity_.ProviderId).Eq(providerID)
 
-	results, err := ReadAllIdentity(qb)
+	var results IdentityList
+	err := qb.ReadList(&results)
 	if err != nil {
 		return auth.Identity{}, err
 	}
@@ -59,7 +61,8 @@ func getIdentityByProvider(db *orm.DB, provider, providerID string) (auth.Identi
 // keeps the route closed.
 func (m *Module) HasIdentity(provider string) (bool, error) {
 	qb := m.db.Query(&Identity{}).Where(Identity_.Provider).Eq(provider)
-	results, err := ReadAllIdentity(qb)
+	var results IdentityList
+	err := qb.ReadList(&results)
 	if err != nil {
 		return false, err
 	}
@@ -71,7 +74,8 @@ func getIdentityByUserAndProvider(db *orm.DB, userID, provider string) (auth.Ide
 		Where(Identity_.UserId).Eq(userID).
 		Where(Identity_.Provider).Eq(provider)
 
-	results, err := ReadAllIdentity(qb)
+	var results IdentityList
+	err := qb.ReadList(&results)
 	if err != nil {
 		return auth.Identity{}, err
 	}
@@ -83,7 +87,8 @@ func getIdentityByUserAndProvider(db *orm.DB, userID, provider string) (auth.Ide
 
 func (m *Module) GetUserIdentities(userID string) ([]auth.Identity, error) {
 	qb := m.db.Query(&Identity{}).Where(Identity_.UserId).Eq(userID)
-	results, err := ReadAllIdentity(qb)
+	var results IdentityList
+	err := qb.ReadList(&results)
 	if err != nil {
 		return nil, err
 	}
@@ -100,7 +105,8 @@ func upsertIdentity(db *orm.DB, ids model.IDGenerator, userID, provider, provide
 		Where(Identity_.UserId).Eq(userID).
 		Where(Identity_.Provider).Eq(provider)
 
-	results, err := ReadAllIdentity(qb)
+	var results IdentityList
+	err := qb.ReadList(&results)
 	if err == nil && len(results) > 0 {
 		i := results[0]
 		i.ProviderId = providerID
@@ -117,7 +123,8 @@ func upsertIdentity(db *orm.DB, ids model.IDGenerator, userID, provider, provide
 // decides). auth.ErrNotFound when there is none.
 func (m *Module) DeleteIdentity(userID, provider string) error {
 	qb := m.db.Query(&Identity{}).Where(Identity_.UserId).Eq(userID).Where(Identity_.Provider).Eq(provider)
-	results, err := ReadAllIdentity(qb)
+	var results IdentityList
+	err := qb.ReadList(&results)
 	if err != nil {
 		return err
 	}
@@ -154,7 +161,8 @@ func (m *Module) UnlinkIdentity(userID, provider string) error {
 	}
 
 	qb := m.db.Query(&Identity{}).Where(Identity_.UserId).Eq(userID).Where(Identity_.Provider).Eq(provider)
-	results, err := ReadAllIdentity(qb)
+	var results IdentityList
+	err = qb.ReadList(&results)
 	if err != nil {
 		return err
 	}

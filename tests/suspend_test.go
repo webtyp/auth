@@ -84,7 +84,8 @@ func TestSessionStore_KeepsOnlyTheHash(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rows, err := authority.ReadAllSession(db.Query(&authority.Session{}).Where(authority.Session_.UserId).Eq(u.Id))
+	var rows authority.SessionList
+	err = db.Query(&authority.Session{}).Where(authority.Session_.UserId).Eq(u.Id).ReadList(&rows)
 	if err != nil || len(rows) != 1 {
 		t.Fatalf("session rows = %d, %v; want 1", len(rows), err)
 	}

@@ -61,6 +61,7 @@ Rules:
 - `session/cookie`: the session transport (opaque cookie, per-row `SessionPolicy`).
 - `passkey`: WebAuthn authenticator; a verified assertion issues the step-up session. The step-up session exists by default (cookie `__Host-stepup`, same lifetimes as the main one, `AssuranceMultiFactor`) and `SetStepUpStrategy` only changes it.
 - `clientassertion`: `private_key_jwt` machine clients (`RequestIdentifier`).
+- `devicepermit`: a device's delivery permit (`RequestIdentifier`). A `Delivery-Permit` header is final; a write it proves is its author's, whoever is signed in; browser side in `devicepermit/frontend`.
 - `cfaccess`: Cloudflare Access `RequestIdentifier`. Trusts only the signed token, maps the e-mail to a user (via an identity row, or `UserByEmail` plus a new link). It never issues a session. Enable only on the tunnel listener if another mode trusts IPs.
 - `email_password`: email+password credential authenticator.
 - `trusted_ip`: RUT + IP allowlist authenticator.

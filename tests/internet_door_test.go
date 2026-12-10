@@ -291,7 +291,8 @@ func TestPasskeyLogin_ExpiredAnonymousChallengesArePurged(t *testing.T) {
 	}
 	ask()
 
-	rows, err := passkey.ReadAllPasskeyChallenge(env.db.Query(&passkey.PasskeyChallenge{}).Where(passkey.PasskeyChallenge_.Id).Eq(old))
+	var rows passkey.PasskeyChallengeList
+	err := env.db.Query(&passkey.PasskeyChallenge{}).Where(passkey.PasskeyChallenge_.Id).Eq(old).ReadList(&rows)
 	if err != nil {
 		t.Fatal(err)
 	}

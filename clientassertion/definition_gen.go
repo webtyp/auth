@@ -4,7 +4,6 @@ package clientassertion
 
 import (
 	"webtyp.com/model"
-	"webtyp.com/orm"
 	"webtyp.com/time"
 )
 
@@ -53,22 +52,5 @@ var ClientAssertionJti_ = struct {
 }{
 	Id: "id",
 	ExpiresAt: "expires_at",
-}
-
-func ReadOneClientAssertionJti(qb *orm.QB, model *ClientAssertionJti) (*ClientAssertionJti, error) {
-	err := qb.ReadOne()
-	if err != nil {
-		return nil, err
-	}
-	return model, nil
-}
-
-func ReadAllClientAssertionJti(qb *orm.QB) (ClientAssertionJtiList, error) {
-	var results ClientAssertionJtiList
-	err := qb.ReadAll(
-		func() model.Model { return &ClientAssertionJti{} },
-		func(m model.Model) { results = append(results, m.(*ClientAssertionJti)) },
-	)
-	return results, err
 }
 

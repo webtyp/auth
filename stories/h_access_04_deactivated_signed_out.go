@@ -27,7 +27,7 @@ var DeactivatedPersonIsSignedOut = apptest.Story[Given]{
 
 		g.DeactivatePerson(admin, personName)
 
-		person.ExpectStatus(g.SignedInRead, http.StatusForbidden) // their open session no longer identifies them
+		person.ExpectStatus(g.SignedInRead, http.StatusUnauthorized) // their open session no longer identifies them
 		again := app.NewSession().OpenHome()
 		again.FillField(fieldCode, personRUT).Submit()
 		again.Find(g.SignInMessage).ExpectSomeText()
