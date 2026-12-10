@@ -90,5 +90,5 @@ webtyp.com/webauthn v0.1.16 h1:JgR4KiUgwnb0wmCTHjayiyWQEhV1BTAzEqeFwnmALZg=
 webtyp.com/webauthn v0.1.16/go.mod h1:U3ea6ePslpyNWtMyweq+NAslSaU+J9v1HYO3tGZwdvQ=
 webtyp.com/widget v0.6.60 h1:wTgjBvKD+UUeCOHdDR8We6OJ1YWqbD/hBCCb/eim+zU=
 webtyp.com/widget v0.6.60/go.mod h1:wmN0SwRv7fnft2YvECRTFySNsOCCWPslBmRaLcTSMZg=
-webtyp.com/widgetstyle v0.0.4 h1:4CJ6IGMic//gouigfrmk9aOErBqS9RN85OWemqi6rAg=
-webtyp.com/widgetstyle v0.0.4/go.mod h1:1BiRiHQ5cawzz0lKoqLQvFjUORYW1NjoMML1dm1urPw=
+webtyp.com/widgetstyle v0.0.5 h1:VZrDajvx3x3H1M4Mt+rmXGIgZNqolBcx7BNm6tOhdL8=
+webtyp.com/widgetstyle v0.0.5/go.mod h1:fCZyr+vhDxuuOAxEhu/8RSZuaCVjVnDbbfwomdKoyIQ=
