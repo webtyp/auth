@@ -35,7 +35,7 @@ require (
 	webtyp.com/buildassets v0.0.1 // indirect
 	webtyp.com/calendar v0.1.0 // indirect
 	webtyp.com/color v0.1.6 // indirect
-	webtyp.com/components v0.8.95 // indirect
+	webtyp.com/components v0.8.96 // indirect
 	webtyp.com/country v0.0.2 // indirect
 	webtyp.com/css v0.4.40 // indirect
 	webtyp.com/dbus v0.1.1 // indirect
