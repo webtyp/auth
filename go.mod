@@ -19,7 +19,7 @@ require (
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.48
 	webtyp.com/lang v0.1.25
-	webtyp.com/model v0.2.33
+	webtyp.com/model v0.2.34
 	webtyp.com/orm v0.12.66
 	webtyp.com/router v0.5.23
 	webtyp.com/securityevent v0.0.2
