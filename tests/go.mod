@@ -38,7 +38,7 @@ require (
 	webtyp.com/router v0.5.23
 	webtyp.com/securityevent v0.0.2
 	webtyp.com/server v0.2.158
-	webtyp.com/sitec v0.2.135
+	webtyp.com/sitec v0.2.136
 	webtyp.com/sqlite v0.3.36
 	webtyp.com/time v0.6.8
 	webtyp.com/unixid v0.3.6
@@ -103,7 +103,7 @@ require (
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/modfind v0.0.11 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/pwa v0.2.24 // indirect
+	webtyp.com/pwa v0.2.59 // indirect
 	webtyp.com/sqlt v0.0.17 // indirect
 	webtyp.com/storage v0.2.9 // indirect
 	webtyp.com/svg v0.3.46 // indirect
