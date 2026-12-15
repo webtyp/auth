@@ -5,14 +5,11 @@
 // out, or the day ends, the device forgets the key: what was already signed is still delivered, and nothing new can
 // be signed in their name.
 //
-// The server side is the sign-in mode Mode (a request identifier, like clientassertion); the browser side is
+// The server side is devicepermit/backend.Mode (a request identifier, like clientassertion); the browser side is
 // devicepermit/frontend.
 package devicepermit
 
-import (
-	"webtyp.com/fmt"
-	"webtyp.com/model"
-)
+import "webtyp.com/model"
 
 // Header carries the permit and the signature of one request: "<permit id> <base64url signature>".
 const Header = "Delivery-Permit"
@@ -24,7 +21,6 @@ const PathPermit = "/devicepermit"
 const DefaultDays = 7
 
 const (
-	name      = "device_permit"
 	separator = " "
 	lineBreak = '\n'
 )
@@ -45,15 +41,6 @@ func Message(method, path, query, key string, body []byte) []byte {
 
 // Value is the Header value of a signed request.
 func Value(permitID, signature string) string { return permitID + separator + signature }
-
-// parseValue splits a Header value into the permit id and the base64url signature.
-func parseValue(v string) (permitID, signature string, ok bool) {
-	parts := fmt.Convert(v).Split(separator)
-	if len(parts) != 2 || parts[0] == "" || parts[1] == "" {
-		return "", "", false
-	}
-	return parts[0], parts[1], true
-}
 
 // Request is what a device sends to PathPermit: the public half of its new key.
 type Request struct {

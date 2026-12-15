@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"webtyp.com/auth/devicepermit"
+	permitbackend "webtyp.com/auth/devicepermit/backend"
 	"webtyp.com/base64"
 	"webtyp.com/crypto/asym"
 	"webtyp.com/json"
@@ -25,10 +26,10 @@ type permitEnv struct {
 func newPermitEnv(t *testing.T) *permitEnv {
 	t.Helper()
 	e := newModeEnv(t)
-	if err := (devicepermit.Mode{}).Migrate(e.m.Ports().DB.RawConn(), e.m.Ports().DB.RawConn().(ddl.Compiler)); err != nil {
+	if err := (permitbackend.Mode{}).Migrate(e.m.Ports().DB.RawConn(), e.m.Ports().DB.RawConn().(ddl.Compiler)); err != nil {
 		t.Fatal(err)
 	}
-	e.mount(t, devicepermit.Mode{})
+	e.mount(t, permitbackend.Mode{})
 	u, err := e.m.CreateUser("ana@example.com", "Ana", "")
 	if err != nil {
 		t.Fatal(err)
