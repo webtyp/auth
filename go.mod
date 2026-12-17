@@ -46,11 +46,11 @@ require (
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/font v0.0.8 // indirect
-	webtyp.com/icons v0.0.61 // indirect
+	webtyp.com/icons v0.0.62 // indirect
 	webtyp.com/image v0.1.30 // indirect
 	webtyp.com/keyring v0.2.12 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/svg v0.3.46 // indirect
+	webtyp.com/svg v0.3.56 // indirect
 	webtyp.com/unixid v0.3.7 // indirect
 	webtyp.com/widgetstyle v0.0.11 // indirect
 )
