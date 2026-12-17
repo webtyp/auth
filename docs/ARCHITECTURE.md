@@ -45,6 +45,14 @@ Rules:
   session ended or a user suspended in one stops working in the others within a minute, without a read per request.
   The `session` table and the cache keep the **SHA-256 of each session id**; only the cookie carries the id, so a
   copy of the table (a backup) opens no session.
+  Step-up (multi-factor) sessions use `SecondFactorIdle` (default 15 min) and `SecondFactorMax` (default 2 h), are
+  accepted in `resolve` only while a valid main session for the same `UserID` exists, and are revoked on passkey
+  deletion/revocation via `StepUpIssuer.RevokeStepUp(userID)`.
+- `passkey`: WebAuthn authenticator (`Mode`, `passkey/wire` for browser-safe paths/DTOs, `passkey/entry` for the
+  browser; wire with `SecondFactor: passkeyentry.SecondFactor`). The screen asks the device it received (`view.BrowserDeps.Device`, which `appkit` fills from `Browser.Device`) for its passkey ceremonies. First-time passkey enrollment requires a single-use 10-digit invitation (`PasskeyInvitation`, SHA-256 hash,
+  15 min TTL, max 5 attempts + IP rate limiter) created by an MFA-verified administrator or by unified `trusted_ip`
+  first-admin setup (`Ports.IssueFirstPasskey`). Anonymous `verify/options` checks the IP limiter before creating
+  challenges, and anonymous `verify` issues both main and step-up sessions.
 - **The client's address** (`auth.ClientIP(ctx, auth.TrustedProxies)`) is the socket's unless the socket is a
   listed proxy (`auth.Config.Proxies`, validated by `authority.New`): then `CF-Connecting-IP` / `X-Real-IP` as
   configured, or from `X-Forwarded-For` the last address that is not a listed proxy (what the client wrote to its

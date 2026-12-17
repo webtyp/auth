@@ -1,15 +1,14 @@
-//go:build wasm
-
-// Package entry is the browser half of passkey sign-in (WebAuthn exists only in a browser, hence the wasm tag): sign
+// Package entry is the browser half of passkey sign-in: sign
 // in, enroll, the first-administrator setup with the one-time code, and the entry screen the app lists in its browser
-// side. A package of its own, so the server and the edge, which import passkey, never reach dom:
+// side. A package of its own, so the server and the edge, which import passkey, never reach dom; it compiles
+// everywhere and asks the device it received (d.Device.(webauthn.PasskeyDevice)) for passkey ceremonies:
 //
 //	browser.Browser{…, SignIn: []view.EntryScreen{passkeyentry.Screen}}
 package entry
 
 import (
 	"webtyp.com/auth"
-	"webtyp.com/auth/passkey"
+	passkey "webtyp.com/auth/passkey/wire"
 	"webtyp.com/base64"
 	. "webtyp.com/dom"
 	"webtyp.com/fetch"
@@ -26,8 +25,23 @@ import (
 
 const errStatus = "passkey: server answered "
 
+// errNoPasskeys: the screen was built without a device that runs passkeys.
+var errNoPasskeys = fmt.Err("This screen cannot use passkeys: the browser main must give appkit Browser.Device (appkit/frontend.Device{}).")
+
+// passkeysOf asks the device the screen received for its passkey ceremonies; nil when it has none.
+func passkeysOf(d view.BrowserDeps) webauthn.Ceremonies {
+	if p, ok := d.Device.(webauthn.PasskeyDevice); ok {
+		return p.Passkeys()
+	}
+	return nil
+}
+
 // post wraps fetch.Post, waiting for the callback with a channel.
 func post(path string, body []byte) (status int, data []byte, err error) {
+	return postWithHeader(path, "", "", body)
+}
+
+func postWithHeader(path, headerName, headerValue string, body []byte) (status int, data []byte, err error) {
 	ch := make(chan *fetch.Response, 1)
 	errCh := make(chan error, 1)
 
@@ -36,6 +50,9 @@ func post(path string, body []byte) (status int, data []byte, err error) {
 		req = fetch.Post(path).Body(body)
 	} else {
 		req = fetch.Post(path)
+	}
+	if headerName != "" && headerValue != "" {
+		req = req.Header(headerName, headerValue)
 	}
 
 	req.Send(func(res *fetch.Response, e error) {
@@ -54,11 +71,12 @@ func post(path string, body []byte) (status int, data []byte, err error) {
 	}
 }
 
-// SignIn signs in with a passkey of this device: no session is needed. It blocks,
-// so call it from a goroutine started by a click (webauthn.Get requires it):
-//
-//	button.OnClick(func(Event) { go func() { if err := entry.SignIn(); err == nil { reload() } }() })
-func SignIn() error {
+// signIn signs in with a passkey of this device: no session is needed. It blocks,
+// so call it from a goroutine started by a click (webauthn.Ceremonies.Get requires it).
+func signIn(passkeys webauthn.Ceremonies) error {
+	if passkeys == nil {
+		return errNoPasskeys
+	}
 	status, data, err := post(passkey.PathVerifyOptions, nil)
 	if err != nil {
 		return err
@@ -85,7 +103,7 @@ func SignIn() error {
 		}
 	}
 
-	assertion, err := webauthn.Get(webauthn.GetOptions{
+	assertion, err := passkeys.Get(webauthn.GetOptions{
 		RPID:             opts.RPID,
 		Challenge:        challenge,
 		AllowCredentials: allowCredentials,
@@ -106,24 +124,50 @@ func SignIn() error {
 	return nil
 }
 
-// Enroll registers a passkey for the person signed in, on this device. The server
-// accepts it only on the local door (on the internet door it answers 404). Same
-// blocking rule as SignIn.
-func Enroll() error { return createPasskey(passkey.PathRegisterOptions, nil, passkey.PathRegister) }
+// Enroll registers a passkey for the person signed in, on this device. First-time enrollment requires a valid
+// invitationCode issued by an administrator; adding another passkey requires an active second-factor session.
+func Enroll(d view.BrowserDeps, invitationCode string) error {
+	return createPasskey(passkeysOf(d), passkey.PathRegisterOptions, nil, passkey.PathRegister, passkey.HeaderInvitation, invitationCode)
+}
 
-// Setup creates the first administrator with the one-time code the server wrote in its log, enrolling their passkey
-// on this device. Same blocking rule as SignIn.
-func Setup(code, name string) error {
+// setup creates the first administrator with the one-time code the server wrote in its log, enrolling their passkey
+// on this device. Same blocking rule as signIn.
+func setup(passkeys webauthn.Ceremonies, code, name string) error {
 	var body []byte
 	if err := json.Encode(&auth.SetupData{Code: code, Name: name}, &body); err != nil {
 		return err
 	}
-	return createPasskey(passkey.PathSetupOptions, body, passkey.PathSetup)
+	return createPasskey(passkeys, passkey.PathSetupOptions, body, passkey.PathSetup, "", "")
+}
+
+// SecondFactor returns a view.SecondFactor backed by passkey verification and invitation enrollment, over the
+// device's ceremonies (d.Device). The app names it in config/browser.go: SecondFactor: passkeyentry.SecondFactor.
+func SecondFactor(d view.BrowserDeps) view.SecondFactor { return passkeySecondFactor{deps: d} }
+
+type passkeySecondFactor struct{ deps view.BrowserDeps }
+
+func (f passkeySecondFactor) Verify(done func(error)) {
+	go func() {
+		if done != nil {
+			done(signIn(passkeysOf(f.deps)))
+		}
+	}()
+}
+
+func (f passkeySecondFactor) Enroll(invitationCode string, done func(error)) {
+	go func() {
+		if done != nil {
+			done(Enroll(f.deps, invitationCode))
+		}
+	}()
 }
 
 // createPasskey asks optionsPath for registration options, creates the credential and sends it to finishPath.
-func createPasskey(optionsPath string, optionsBody []byte, finishPath string) error {
-	status, data, err := post(optionsPath, optionsBody)
+func createPasskey(passkeys webauthn.Ceremonies, optionsPath string, optionsBody []byte, finishPath, headerName, headerValue string) error {
+	if passkeys == nil {
+		return errNoPasskeys
+	}
+	status, data, err := postWithHeader(optionsPath, headerName, headerValue, optionsBody)
 	if err != nil {
 		return err
 	}
@@ -145,7 +189,7 @@ func createPasskey(optionsPath string, optionsBody []byte, finishPath string) er
 	}
 
 	// Note: CreateOptions in webtyp.com/webauthn does not support ExcludeCredentials
-	cred, err := webauthn.Create(webauthn.CreateOptions{
+	cred, err := passkeys.Create(webauthn.CreateOptions{
 		RPID:             opts.RPID,
 		UserID:           userID,
 		UserName:         opts.UserName,
@@ -157,7 +201,7 @@ func createPasskey(optionsPath string, optionsBody []byte, finishPath string) er
 		return err
 	}
 
-	status, _, err = post(finishPath, []byte(cred.RawResponse))
+	status, _, err = postWithHeader(finishPath, headerName, headerValue, []byte(cred.RawResponse))
 	if err != nil {
 		return err
 	}
@@ -191,12 +235,12 @@ func Screen(d view.BrowserDeps, done func(view.Entry, bool, error)) {
 			done(e, err == nil, err)
 			return
 		}
-		done(signInEntry(), true, nil)
+		done(signInEntry(passkeysOf(d)), true, nil)
 	})
 }
 
 // signInEntry is the passkey button.
-func signInEntry() view.Entry {
+func signInEntry(passkeys webauthn.Ceremonies) view.Entry {
 	message := NewString("")
 	button := Button().
 		Class(widget.NameField.Class(widget.PartSubmit).String()).
@@ -204,7 +248,7 @@ func signInEntry() view.Entry {
 		Text(lang.Translate(textSignInPasskey).String()).
 		OnClick(func(Event) {
 			go func() {
-				if err := SignIn(); err != nil {
+				if err := signIn(passkeys); err != nil {
 					message.Set(lang.Translate(textPasskeyFailed).String())
 					return
 				}
@@ -227,7 +271,7 @@ func setupEntry(d view.BrowserDeps) (view.Entry, error) {
 	f.SubmitLabel(lang.Translate(textCreateAdmin).String())
 	f.OnSubmit(func(fd model.Fielder, done func(error)) {
 		go func() {
-			if err := Setup(data.Code, data.Name); err != nil {
+			if err := setup(passkeysOf(d), data.Code, data.Name); err != nil {
 				msg := lang.Translate(textSetupFailed).String()
 				message.Set(msg)
 				done(fmt.Err(msg))

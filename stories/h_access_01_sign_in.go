@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package stories
 
 import "webtyp.com/apptest"
@@ -26,6 +24,7 @@ var SignInWithRUTSeesMenu = apptest.Story[Given]{
 // setUpFirstAdmin fills the first-setup form a fresh install shows, on the session's machine, which becomes the one
 // device that administrator signs in from; the form leaves the person inside the app.
 func setUpFirstAdmin(ses *apptest.Session, g Given) {
+	ses.EnablePasskey()
 	ses.OpenHome().FillField(fieldCode, adminRUT).FillField(fieldName, adminName).Submit()
 	ses.FindField(fieldCode).ExpectGone()
 	ses.Find(g.MenuEntry).ExpectAtLeast(1)

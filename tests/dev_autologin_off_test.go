@@ -1,4 +1,4 @@
-//go:build !wasm && !dev
+//go:build !dev
 
 package tests
 

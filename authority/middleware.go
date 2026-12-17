@@ -50,14 +50,15 @@ func (m *Module) resolve(ctx router.Context, allowDev bool) auth.Principal {
 			}
 		}
 	}
-	if p, err := m.stepUp.Identify(ctx); err == nil && p.UserID != "" {
-		return p
-	}
-	if p, err := m.strategy.Identify(ctx); err == nil && p.UserID != "" {
-		if allowDev && m.dev.upgrade != nil && m.dev.upgrade(ctx, p.UserID) {
-			p.Assurance = model.AssuranceMultiFactor
+	mainP, mainErr := m.strategy.Identify(ctx)
+	if mainErr == nil && mainP.UserID != "" {
+		if stepP, err := m.stepUp.Identify(ctx); err == nil && stepP.UserID == mainP.UserID {
+			return stepP
 		}
-		return p
+		if allowDev && m.dev.upgrade != nil && m.dev.upgrade(ctx, mainP.UserID) {
+			mainP.Assurance = model.AssuranceMultiFactor
+		}
+		return mainP
 	}
 	if allowDev && m.dev.open != nil {
 		if userID := m.dev.open(ctx); userID != "" {

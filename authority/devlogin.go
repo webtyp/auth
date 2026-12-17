@@ -1,4 +1,4 @@
-//go:build dev && !wasm
+//go:build dev
 
 package authority
 

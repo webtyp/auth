@@ -51,8 +51,9 @@ type Authenticator struct {
 	proxies     auth.TrustedProxies
 	afterLogin  string
 	rateLimit   auth.RateLimiter
-	hasAdmin    func() (bool, error)
-	createAdmin func(code, name, ip string) error
+	hasAdmin          func() (bool, error)
+	createAdmin       func(code, name, ip string) error
+	issueFirstPasskey func(userID string) (string, error)
 }
 
 type Option func(*Authenticator)
@@ -69,7 +70,10 @@ func WithRateLimit(l auth.RateLimiter) Option {
 	return func(a *Authenticator) { a.rateLimit = l }
 }
 
-// WithFirstAdminSetup enables the one-time setup routes at auth.PathSetup,
+// WithFirstPasskey issues a one-time passkey invitation for the first administrator during setup.
+func WithFirstPasskey(fn func(userID string) (string, error)) Option {
+	return func(a *Authenticator) { a.issueFirstPasskey = fn }
+}
 // open ONLY while hasAdmin reports that no administrator exists (created by any mode). It solves this
 // mode's chicken-and-egg — only an admin can assign devices, but nobody can
 // log in until an admin exists — so the consumer does not have to carry
@@ -320,6 +324,18 @@ func (a *Authenticator) mountSetup(r router.Router, afterLogin string) {
 		if err := a.sessions.IssueSession(ctx, identity.UserId); err != nil {
 			ctx.WriteStatus(500)
 			return
+		}
+		if a.issueFirstPasskey != nil {
+			code, err := a.issueFirstPasskey(identity.UserId)
+			if err != nil {
+				ctx.WriteStatus(500)
+				return
+			}
+			if code != "" {
+				ctx.WriteStatus(200)
+				ctx.Write([]byte(`{"invitation":"` + code + `"}`))
+				return
+			}
 		}
 		ctx.SetHeader("Location", afterLogin)
 		ctx.WriteStatus(302)

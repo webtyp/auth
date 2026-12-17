@@ -6,6 +6,7 @@ package entry
 
 import (
 	"webtyp.com/auth"
+	passkeyentry "webtyp.com/auth/passkey/entry"
 	trustedip "webtyp.com/auth/trusted_ip"
 	. "webtyp.com/dom"
 	"webtyp.com/fetch"
@@ -84,7 +85,7 @@ func setupEntry(d view.BrowserDeps) (view.Entry, error) {
 	skipValidation(f.Input(fieldCode))
 	f.SubmitLabel(lang.Translate(textCreateAdmin).String())
 	f.OnSubmit(func(fd model.Fielder, done func(error)) {
-		post(auth.PathSetup, data, done, func() {
+		postSetup(d, auth.PathSetup, data, done, message, func() {
 			msg := lang.Translate(textSetupFailed).String()
 			message.Set(msg)
 			done(fmt.Err(msg))
@@ -98,6 +99,47 @@ func skipValidation(inp any) {
 	if s, ok := inp.(interface{ SetSkipValidation(bool) }); ok {
 		s.SetSkipValidation(true)
 	}
+}
+
+type setupInvitationResp struct{ Invitation string }
+
+func (r *setupInvitationResp) IsNil() bool { return r == nil }
+func (r *setupInvitationResp) DecodeFields(rd model.FieldReader) {
+	r.Invitation, _ = rd.String("invitation")
+}
+
+// postSetup sends setup data; if the server returns a passkey invitation, it enrolls the first passkey before reloading.
+func postSetup(d view.BrowserDeps, path string, data model.Encodable, done func(error), message *SignalString, refused func()) {
+	var out []byte
+	if err := json.Encode(data, &out); err != nil {
+		done(err)
+		return
+	}
+	fetch.Post(path).ContentTypeJSON().Body(out).Send(func(resp *fetch.Response, err error) {
+		if err != nil {
+			done(err)
+			return
+		}
+		if resp.Status != 200 {
+			refused()
+			return
+		}
+		var body setupInvitationResp
+		if len(resp.Body()) > 0 && json.Decode(string(resp.Body()), &body) == nil && body.Invitation != "" {
+			go func() {
+				if err := passkeyentry.Enroll(d, body.Invitation); err != nil {
+					message.Set(err.Error())
+					done(err)
+					return
+				}
+				Navigate("")
+				done(nil)
+			}()
+			return
+		}
+		Navigate("")
+		done(nil)
+	})
 }
 
 // post sends data to path; on success the page reloads into the session the server just issued.

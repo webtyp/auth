@@ -67,6 +67,12 @@ func New(db *orm.DB, cfg auth.Config) (*Module, error) {
 	if cfg.TokenTTL == 0 {
 		cfg.TokenTTL = time.Day
 	}
+	if cfg.SecondFactorIdle == 0 {
+		cfg.SecondFactorIdle = 15 * time.Minute
+	}
+	if cfg.SecondFactorMax == 0 {
+		cfg.SecondFactorMax = 2 * time.Hour
+	}
 
 	m := &Module{
 		db:       db,
@@ -95,8 +101,8 @@ func New(db *orm.DB, cfg auth.Config) (*Module, error) {
 	stepUp, err := cookie.New(m, cookie.Options{
 		Name: StepUpCookieName,
 		Policy: auth.SessionPolicy{
-			Absolute:  cfg.TokenTTL,
-			Idle:      cfg.IdleTTL,
+			Absolute:  cfg.SecondFactorMax,
+			Idle:      cfg.SecondFactorIdle,
 			Assurance: model.AssuranceMultiFactor,
 		},
 		Proxies:    cfg.Proxies,

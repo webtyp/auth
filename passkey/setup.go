@@ -4,6 +4,7 @@ import (
 	"sync"
 
 	"webtyp.com/auth"
+	"webtyp.com/auth/passkey/wire"
 	"webtyp.com/base64"
 	"webtyp.com/crypto/hmac"
 	"webtyp.com/crypto/rand"
@@ -16,8 +17,8 @@ import (
 // control of the server, so it works on a local network and in the cloud alike. The code serves once, and after
 // maxSetupFailures wrong tries it stops working until the server restarts with a new one.
 const (
-	PathSetup        = "/passkey/setup"
-	PathSetupOptions = "/passkey/setup/options"
+	PathSetup        = wire.PathSetup
+	PathSetupOptions = wire.PathSetupOptions
 
 	purposeSetup     = "setup"
 	setupCodeDigits  = 10

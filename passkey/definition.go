@@ -25,3 +25,17 @@ var PasskeyChallengeModel = model.Definition{
 		{Name: "expires_at", Type: model.UnixTime()},
 	},
 }
+
+// PasskeyInvitationModel is a one-time invitation code issued by an administrator so a person can enroll their first passkey.
+var PasskeyInvitationModel = model.Definition{
+	Name: "passkey_invitation",
+	Fields: model.Fields{
+		{Name: "id", Type: model.Text(), DB: &model.FieldDB{PK: true}},
+		{Name: "user_id", Type: model.Text()},
+		{Name: "code_hash", Type: model.Text()},
+		{Name: "attempts", Type: model.Int()},
+		{Name: "expires_at", Type: model.UnixTime()},
+		{Name: "used_at", Type: model.UnixTime()},
+		{Name: "created_by", Type: model.Text()},
+	},
+}

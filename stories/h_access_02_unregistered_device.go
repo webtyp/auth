@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package stories
 
 import "webtyp.com/apptest"
@@ -10,8 +8,8 @@ var UnregisteredDeviceCannotSignIn = apptest.Story[Given]{
 	ID:   "H-ACCESS-02",
 	Says: "Desde un equipo no registrado no se puede entrar",
 	Run: func(app *apptest.RunningApp, g Given) {
-		setUpFirstAdmin(app.NewSessionOnAnotherDevice(), g)
-		ses := app.NewSession().OpenHome()
+		setUpFirstAdmin(app.NewSession(), g)
+		ses := app.NewSessionOnAnotherDevice().OpenHome()
 		ses.FillField(fieldCode, adminRUT).Submit()
 		ses.Find(g.SignInMessage).ExpectSomeText()
 		ses.FindField(fieldCode).ExpectVisible()

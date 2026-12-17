@@ -314,6 +314,12 @@ type Config struct {
 	// = no idle limit. Together with TokenTTL they build the default policy
 	// SessionPolicy{Absolute: TokenTTL, Idle: IdleTTL, Assurance: SingleFactor}.
 	IdleTTL time.Unix // duration
+
+	// SecondFactorIdle and SecondFactorMax configure the sliding idle window and
+	// absolute cap of step-up (multi-factor) sessions. Defaults: 15 minutes idle,
+	// 2 hours absolute.
+	SecondFactorIdle time.Unix // duration; default: 15 * time.Minute
+	SecondFactorMax  time.Unix // duration; default: 2 * time.Hour
 }
 
 const (

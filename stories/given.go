@@ -1,11 +1,10 @@
-//go:build !wasm
-
 // Package stories holds the user stories of the access domain (H-ACCESS-<NN>): signing in and what a person sees
 // once inside. They run with webtyp.com/apptest against the consuming app; the app passes Given.
 package stories
 
 import (
 	"webtyp.com/apptest"
+	"webtyp.com/model"
 	"webtyp.com/widget"
 )
 
@@ -25,7 +24,15 @@ type Given struct {
 	// DeactivatePerson takes away, from the administrator's session, the right of the person named name to work in the
 	// app, on the screen where the app does it (mjosefa-cms: staff_manager/stories.DeactivateProfessional, «Activo» off).
 	DeactivatePerson func(admin *apptest.Session, name string)
+	// TenantCreate is the POST path that creates a record of an entity kept per tenant (mjosefa-cms: the patient,
+	// rpc.DefaultPrefix + "/client_directory/client").
+	TenantCreate string
+	// TenantRecord returns a new valid record for TenantCreate, with tenant_id and every field only the server writes
+	// left empty (mjosefa-cms: a patient with a valid RUT). The story fills them itself.
+	TenantRecord func() model.Model
+	// SignOut ends the session from the screen, as the person does (mjosefa-cms: «Log out» in the user menu).
+	SignOut func(s *apptest.Session)
 }
 
 // All are the access stories, in id order.
-var All = apptest.Stories[Given]{SignInWithRUTSeesMenu, UnregisteredDeviceCannotSignIn, NoRoleSeesLessAndIsRefused, DeactivatedPersonIsSignedOut}
+var All = apptest.Stories[Given]{SignInWithRUTSeesMenu, UnregisteredDeviceCannotSignIn, NoRoleSeesLessAndIsRefused, DeactivatedPersonIsSignedOut, ClientCannotChooseTenant, SignOutLeavesNothingOnTheDevice}

@@ -5,8 +5,12 @@
 package passkey
 
 import (
+	"crypto/sha256"
+
 	"webtyp.com/auth"
+	"webtyp.com/auth/passkey/wire"
 	"webtyp.com/base64"
+	"webtyp.com/crypto/hmac"
 	"webtyp.com/crypto/rand"
 	"webtyp.com/ddl"
 	"webtyp.com/fmt"
@@ -27,29 +31,29 @@ const (
 
 	challengeBytes = 32
 	challengeTTL   = 300 // seconds a challenge stays valid
-	// freshLoginWindow is how recent a session must be to enroll the FIRST
-	// passkey: enrolling is a privileged act, so a stolen old cookie is not enough.
-	freshLoginWindow = 300
 
-	// ChallengeRecentLogin is the RFC 9470 challenge (max_age) answered when the
-	// first passkey is enrolled from a session older than freshLoginWindow.
-	ChallengeRecentLogin = `Bearer error="insufficient_user_authentication", error_description="sign in again to enroll a passkey", max_age=300`
+	invitationTTL         = 15 * 60 // 15 minutes
+	maxInvitationAttempts = 5
+	HeaderInvitation      = "X-Passkey-Invitation"
 
 	ErrMsgNoSessions = "passkey: empty sessions"
 )
 
 const (
-	PathRegisterOptions = "/passkey/register/options"
-	PathRegister        = "/passkey/register"
-	PathVerifyOptions   = "/passkey/verify/options"
-	PathVerify          = "/passkey/verify"
-	PathList            = "/passkey/list"
-	PathDelete          = "/passkey/delete"
+	PathRegisterOptions = wire.PathRegisterOptions
+	PathRegister        = wire.PathRegister
+	PathVerifyOptions   = wire.PathVerifyOptions
+	PathVerify          = wire.PathVerify
+	PathList            = wire.PathList
+	PathDelete          = wire.PathDelete
+	PathInvite          = wire.PathInvite
+	PathRevoke          = wire.PathRevoke
 )
 
 // Sessions are the ports of *authority.Module this package needs.
 type Sessions interface {
 	auth.PrincipalReader
+	auth.SessionIssuer
 	auth.StepUpIssuer
 }
 
@@ -79,6 +83,14 @@ func New(db *orm.DB, ids model.IDGenerator, sessions Sessions, report securityev
 	return &Module{db: db, ids: ids, sessions: sessions, report: report, rp: rp}, nil
 }
 
+func (m *Module) rpFor(ctx router.Context) server.RelyingParty {
+	rp := m.rp
+	if orig := ctx.GetHeader("Origin"); orig != "" && fmt.HasPrefix(orig, rp.Origin+":") {
+		rp.Origin = orig
+	}
+	return rp
+}
+
 // hostOf strips https:// or http://, then cuts at the first : or /
 // "https://app.example.com" -> "app.example.com"
 // "https://localhost:6060" -> "localhost"
@@ -102,7 +114,7 @@ func (m *Module) Name() string { return name }
 // Migrate creates the tables this package owns. Like authority.Migrate, it is
 // deploy-time work and is not called by New.
 func Migrate(conn ddl.Execer, ddlCompiler ddl.Compiler) error {
-	models := []model.Model{&PasskeyCredential{}, &PasskeyChallenge{}}
+	models := []model.Model{&PasskeyCredential{}, &PasskeyChallenge{}, &PasskeyInvitation{}}
 	sorted, err := ddl.TopologicalSort(models)
 	if err != nil {
 		return err
@@ -219,27 +231,107 @@ func (m *Module) reject(ctx router.Context, status int, reason string) {
 	ctx.WriteStatus(status)
 }
 
-// enrollmentAllowed is the gate for the register routes. It answers the 401
-// itself and reports false when the caller may not enroll now.
-func (m *Module) enrollmentAllowed(ctx router.Context) bool {
-	existing, err := m.credentialsOf(ctx.UserID())
+func hashInvitationCode(code string) string {
+	sum := sha256.Sum256([]byte(code))
+	return base64.URLEncode(sum[:])
+}
+
+// CreateInvitation creates a single-use 10-digit invitation code for userID valid for 15 minutes.
+func (m *Module) CreateInvitation(userID, createdBy string) (string, error) {
+	code, err := newSetupCode()
 	if err != nil {
-		ctx.WriteStatus(500)
-		return false
+		return "", err
 	}
-	if len(existing) > 0 {
-		if ctx.Assurance() != model.AssuranceMultiFactor {
-			ctx.SetHeader(router.HeaderWWWAuthenticate, router.ChallengeMFARequired)
-			ctx.WriteStatus(401)
-			return false
+	inv := PasskeyInvitation{
+		Id:        m.ids.NewID(),
+		UserId:    userID,
+		CodeHash:  hashInvitationCode(code),
+		ExpiresAt: now() + invitationTTL,
+		CreatedBy: createdBy,
+	}
+	if err := m.db.Create(&inv); err != nil {
+		return "", err
+	}
+	m.reportEvent(securityevent.Event{Kind: securityevent.CredentialAdded, UserID: userID, Reason: "passkey invitation issued"})
+	return code, nil
+}
+
+// enrollmentTarget checks whether the caller may enroll a passkey now, returning the target userID.
+// Existing passkey holders need AssuranceMultiFactor; first-time enrollment requires a valid invitation code.
+// When consume is true, the invitation is marked used.
+func (m *Module) enrollmentTarget(ctx router.Context, code string, consume bool) (string, bool) {
+	callerID := ctx.UserID()
+	if callerID != "" {
+		existing, err := m.credentialsOf(callerID)
+		if err != nil {
+			ctx.WriteStatus(500)
+			return "", false
 		}
-		return true
+		if len(existing) > 0 {
+			if ctx.Assurance() != model.AssuranceMultiFactor {
+				ctx.SetHeader(router.HeaderWWWAuthenticate, router.ChallengeMFARequired)
+				ctx.WriteStatus(401)
+				return "", false
+			}
+			return callerID, true
+		}
 	}
-	p, err := m.sessions.CurrentPrincipal(ctx)
-	if err != nil || now()-p.IssuedAt > freshLoginWindow {
-		ctx.SetHeader(router.HeaderWWWAuthenticate, ChallengeRecentLogin)
+	if code == "" {
+		if router.FromInternet(ctx) {
+			ctx.WriteStatus(404)
+			return "", false
+		}
 		ctx.WriteStatus(401)
-		return false
+		return "", false
 	}
-	return true
+	ip := auth.ClientIP(ctx, m.proxies)
+	if m.limiter != nil {
+		if err := m.limiter.Check(ip); err != nil {
+			m.reportEvent(securityevent.Event{Kind: securityevent.RateLimited, IP: ip, UserID: callerID})
+			ctx.WriteStatus(401)
+			return "", false
+		}
+	}
+	qb := m.db.Query(&PasskeyInvitation{}).Where(PasskeyInvitation_.UsedAt).Eq(time.Unix(0))
+	if callerID != "" {
+		qb = qb.Where(PasskeyInvitation_.UserId).Eq(callerID)
+	}
+	var rows PasskeyInvitationList
+	if err := qb.ReadList(&rows); err != nil {
+		ctx.WriteStatus(500)
+		return "", false
+	}
+	t := now()
+	wantHash := []byte(hashInvitationCode(code))
+	var matched *PasskeyInvitation
+	var live []*PasskeyInvitation
+	for _, inv := range rows {
+		if inv.ExpiresAt <= t || inv.Attempts >= maxInvitationAttempts {
+			continue
+		}
+		live = append(live, inv)
+		if hmac.HMACEqual(wantHash, []byte(inv.CodeHash)) {
+			matched = inv
+		}
+	}
+	if matched == nil {
+		if m.limiter != nil {
+			m.limiter.Fail(ip)
+		}
+		for _, inv := range live {
+			inv.Attempts++
+			_ = m.db.Update(inv, orm.Eq(PasskeyInvitation_.Id, inv.Id))
+		}
+		m.reportEvent(securityevent.Event{Kind: securityevent.LoginFailed, IP: ip, UserID: callerID, Reason: "invalid passkey invitation"})
+		ctx.WriteStatus(401)
+		return "", false
+	}
+	if consume {
+		matched.UsedAt = t
+		if err := m.db.Update(matched, orm.Eq(PasskeyInvitation_.Id, matched.Id)); err != nil {
+			ctx.WriteStatus(500)
+			return "", false
+		}
+	}
+	return matched.UserId, true
 }

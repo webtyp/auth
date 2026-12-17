@@ -3,6 +3,7 @@ package passkey
 import (
 	"webtyp.com/auth"
 	"webtyp.com/base64"
+	"webtyp.com/json"
 	"webtyp.com/orm"
 	"webtyp.com/router"
 	"webtyp.com/securityevent"
@@ -13,26 +14,35 @@ var _ auth.Authenticator = (*Module)(nil)
 
 // Mount registers the passkey routes.
 func (m *Module) Mount(r router.Router) {
-	r.Post(PathRegisterOptions, m.registerOptions).Authenticated()
-	r.Post(PathRegister, m.register).Authenticated()
+	r.Post(PathRegisterOptions, m.registerOptions).Public()
+	r.Post(PathRegister, m.register).Public()
 	r.Post(PathVerifyOptions, m.verifyOptions).Public()
 	r.Post(PathVerify, m.verify).Public()
 	r.Get(PathList, m.list).Authenticated().RequiresMFA()
 	r.Post(PathDelete, m.remove).Authenticated().RequiresMFA()
+	r.Post(PathInvite, m.invite).Authenticated().RequiresMFA()
+	r.Post(PathRevoke, m.revokeUser).Authenticated().RequiresMFA()
 	if m.setup != nil {
 		m.mountSetup(r)
 	}
 }
 
+func invitationCodeFrom(ctx router.Context) string {
+	if code := ctx.GetHeader(HeaderInvitation); code != "" {
+		return code
+	}
+	var req invitationCodeReq
+	if len(ctx.Body()) > 0 {
+		_ = json.Decode(string(ctx.Body()), &req)
+	}
+	return req.Code
+}
+
 func (m *Module) registerOptions(ctx router.Context) {
-	if router.FromInternet(ctx) {
-		ctx.WriteStatus(404)
+	userID, ok := m.enrollmentTarget(ctx, invitationCodeFrom(ctx), false)
+	if !ok {
 		return
 	}
-	if !m.enrollmentAllowed(ctx) {
-		return
-	}
-	userID := ctx.UserID()
 	existing, err := m.credentialsOf(userID)
 	if err != nil {
 		ctx.WriteStatus(500)
@@ -57,22 +67,21 @@ func (m *Module) registerOptions(ctx router.Context) {
 }
 
 func (m *Module) register(ctx router.Context) {
-	if router.FromInternet(ctx) {
-		ctx.WriteStatus(404)
+	userID, ok := m.enrollmentTarget(ctx, ctx.GetHeader(HeaderInvitation), false)
+	if !ok {
 		return
 	}
-	if !m.enrollmentAllowed(ctx) {
-		return
-	}
-	userID := ctx.UserID()
 	challenge, ok := m.consumeChallenge(userID, purposeRegister)
 	if !ok {
 		m.reject(ctx, 401, reasonChallenge)
 		return
 	}
-	reg, err := m.rp.VerifyRegistration(string(ctx.Body()), challenge)
+	reg, err := m.rpFor(ctx).VerifyRegistration(string(ctx.Body()), challenge)
 	if err != nil {
 		m.reject(ctx, 401, err.Error())
+		return
+	}
+	if _, ok := m.enrollmentTarget(ctx, ctx.GetHeader(HeaderInvitation), true); !ok {
 		return
 	}
 	t := now()
@@ -94,6 +103,14 @@ func (m *Module) register(ctx router.Context) {
 func (m *Module) verifyOptions(ctx router.Context) {
 	userID := ctx.UserID()
 	if userID == "" {
+		ip := auth.ClientIP(ctx, m.proxies)
+		if m.limiter != nil {
+			if err := m.limiter.Check(ip); err != nil {
+				m.reportEvent(securityevent.Event{Kind: securityevent.RateLimited, IP: ip})
+				ctx.WriteStatus(401)
+				return
+			}
+		}
 		m.purgeExpiredAnonymous()
 		challenge, err := m.newChallenge(anonymous, purposeVerify)
 		if err != nil {
@@ -193,7 +210,7 @@ func (m *Module) completeVerify(ctx router.Context, cred *PasskeyCredential, cha
 		return
 	}
 	rawID, _ := server.UnverifiedCredentialID(raw)
-	count, err := m.rp.VerifyAssertion(raw, challenge, server.StoredCredential{
+	count, err := m.rpFor(ctx).VerifyAssertion(raw, challenge, server.StoredCredential{
 		ID: rawID, PublicKey: pub, SignCount: uint32(cred.SignCount),
 	})
 	if err != nil {
@@ -205,6 +222,12 @@ func (m *Module) completeVerify(ctx router.Context, cred *PasskeyCredential, cha
 	if err := m.db.Update(cred, orm.Eq(PasskeyCredential_.Id, cred.Id)); err != nil {
 		ctx.WriteStatus(500)
 		return
+	}
+	if ctx.UserID() == "" {
+		if err := m.sessions.IssueSession(ctx, cred.UserId); err != nil {
+			auth.WriteIssueError(ctx, err)
+			return
+		}
 	}
 	if err := m.sessions.IssueStepUpSession(ctx, cred.UserId); err != nil {
 		auth.WriteIssueError(ctx, err)
@@ -238,6 +261,47 @@ func (m *Module) remove(ctx router.Context) {
 		ctx.WriteStatus(500)
 		return
 	}
+	_ = m.sessions.RevokeStepUp(userID)
 	m.reportEvent(securityevent.Event{Kind: securityevent.CredentialRemoved, UserID: userID})
+	ctx.WriteStatus(204)
+}
+
+func (m *Module) invite(ctx router.Context) {
+	var req userIDReq
+	if err := json.Decode(string(ctx.Body()), &req); err != nil || req.UserID == "" {
+		ctx.WriteStatus(400)
+		return
+	}
+	code, err := m.CreateInvitation(req.UserID, ctx.UserID())
+	if err != nil {
+		ctx.WriteStatus(500)
+		return
+	}
+	ctx.WriteStatus(200)
+	ctx.Write([]byte(`{"code":"` + code + `"}`))
+}
+
+func (m *Module) revokeUser(ctx router.Context) {
+	var req userIDReq
+	if err := json.Decode(string(ctx.Body()), &req); err != nil || req.UserID == "" {
+		ctx.WriteStatus(400)
+		return
+	}
+	rows, err := m.credentialsOf(req.UserID)
+	if err != nil {
+		ctx.WriteStatus(500)
+		return
+	}
+	for _, cred := range rows {
+		if err := m.db.Delete(cred, orm.Eq(PasskeyCredential_.Id, cred.Id)); err != nil {
+			ctx.WriteStatus(500)
+			return
+		}
+	}
+	if err := m.sessions.RevokeStepUp(req.UserID); err != nil {
+		ctx.WriteStatus(500)
+		return
+	}
+	m.reportEvent(securityevent.Event{Kind: securityevent.CredentialRemoved, UserID: req.UserID})
 	ctx.WriteStatus(204)
 }

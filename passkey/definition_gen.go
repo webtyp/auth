@@ -131,3 +131,75 @@ var PasskeyChallenge_ = struct {
 	ExpiresAt: "expires_at",
 }
 
+type PasskeyInvitation struct {
+	Id string
+	UserId string
+	CodeHash string
+	Attempts int64
+	ExpiresAt time.Unix
+	UsedAt time.Unix
+	CreatedBy string
+}
+
+func (m *PasskeyInvitation) ModelName() string { return "passkey_invitation" }
+
+func (m *PasskeyInvitation) Schema() []model.Field { return PasskeyInvitationModel.Fields }
+
+func (m *PasskeyInvitation) Pointers() []any { return []any{&m.Id, &m.UserId, &m.CodeHash, &m.Attempts, (*int64)(&m.ExpiresAt), (*int64)(&m.UsedAt), &m.CreatedBy} }
+
+func (m *PasskeyInvitation) IsNil() bool { return m == nil }
+
+func (m *PasskeyInvitation) EncodeFields(w model.FieldWriter) {
+	w.String("id", m.Id)
+	w.String("user_id", m.UserId)
+	w.String("code_hash", m.CodeHash)
+	w.Int("attempts", m.Attempts)
+	w.Int("expires_at", int64(m.ExpiresAt))
+	w.Int("used_at", int64(m.UsedAt))
+	w.String("created_by", m.CreatedBy)
+}
+
+func (m *PasskeyInvitation) DecodeFields(r model.FieldReader) {
+	if v, ok := r.String("id"); ok { m.Id = v }
+	if v, ok := r.String("user_id"); ok { m.UserId = v }
+	if v, ok := r.String("code_hash"); ok { m.CodeHash = v }
+	if v, ok := r.Int("attempts"); ok { m.Attempts = v }
+	if v, ok := r.Int("expires_at"); ok { m.ExpiresAt = time.Unix(v) }
+	if v, ok := r.Int("used_at"); ok { m.UsedAt = time.Unix(v) }
+	if v, ok := r.String("created_by"); ok { m.CreatedBy = v }
+}
+
+type PasskeyInvitationList []*PasskeyInvitation
+
+func (s *PasskeyInvitationList) Len() int             { return len(*s) }
+func (s *PasskeyInvitationList) At(i int) model.Fielder { return (*s)[i] }
+func (s *PasskeyInvitationList) Append() model.Fielder  { v := &PasskeyInvitation{}; *s = append(*s, v); return v }
+func (s *PasskeyInvitationList) IsNil() bool          { return s == nil }
+func (s *PasskeyInvitationList) EncodeFields(_ model.FieldWriter) {}
+func (s *PasskeyInvitationList) DecodeFields(_ model.FieldReader) {}
+
+func (m *PasskeyInvitation) Validate(action byte) error {
+	return model.ValidateFields(action, m)
+}
+
+func (*PasskeyInvitation) Allow() model.Action     { return PasskeyInvitationModel.Allow }
+func (*PasskeyInvitationList) Allow() model.Action { return PasskeyInvitationModel.Allow }
+
+var PasskeyInvitation_ = struct {
+	Id string
+	UserId string
+	CodeHash string
+	Attempts string
+	ExpiresAt string
+	UsedAt string
+	CreatedBy string
+}{
+	Id: "id",
+	UserId: "user_id",
+	CodeHash: "code_hash",
+	Attempts: "attempts",
+	ExpiresAt: "expires_at",
+	UsedAt: "used_at",
+	CreatedBy: "created_by",
+}
+

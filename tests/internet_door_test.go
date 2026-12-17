@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package tests
 
 import (
@@ -131,6 +129,10 @@ func TestPasskeyLogin_WithoutSession(t *testing.T) {
 
 	assertSecurityEvent(t, env.pub, 0, securityevent.LoginSucceeded, "")
 
+	cMain, okMain := ctxVer.Cookie("__Host-session")
+	if !okMain {
+		t.Fatal("expected main session cookie")
+	}
 	cStep, ok := ctxVer.Cookie("__Host-stepup")
 	if !ok {
 		t.Fatal("expected step-up cookie")
@@ -138,6 +140,7 @@ func TestPasskeyLogin_WithoutSession(t *testing.T) {
 
 	ctxReq := &mock.Context{}
 	ctxReq.SetValue(router.ContextKeyNetwork, router.NetworkInternet)
+	ctxReq.SetCookie(cMain)
 	ctxReq.SetCookie(cStep)
 
 	var authAssurance model.Assurance

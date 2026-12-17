@@ -55,7 +55,7 @@ request counts as internet). On the internet door:
   session (the user comes from the stored credential) and issue the step-up session
   (`model.AssuranceMultiFactor`), the only kind the internet door accepts for non-public routes.
 
-`passkey.SignIn`, `passkey.Enroll` and `passkey.Setup` (files built only for the browser) are the browser half. `Enroll` registers a passkey on this device for the person signed in, and it only works on the local door. Both functions call `navigator.credentials` which requires a user gesture, so they must be called from a goroutine started by a click handler.
+`passkey/entry` is the browser half (`Screen` and `SecondFactor: passkeyentry.SecondFactor`, without parentheses). The screen asks the device it received (`view.BrowserDeps.Device`, which `appkit` fills from `Browser.Device`) for its passkey ceremonies (`webauthn.PasskeyDevice`). `Enroll(d, invitationCode)` registers a passkey on this device for the person signed in, and it only works on the local door. Both `Create` and `Get` ceremonies call `navigator.credentials` which requires a user gesture, so they must be called from a goroutine started by a click handler.
 
 Login challenges asked for without a session are single use, expire after 5 minutes, and the expired
 ones are deleted each time a new one is asked for.

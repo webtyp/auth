@@ -1,5 +1,3 @@
-//go:build !wasm
-
 package tests
 
 import (
@@ -11,8 +9,6 @@ import (
 
 	"crypto/sha256"
 	"testing"
-
-	"webtyp.com/time"
 
 	"webtyp.com/auth"
 	"webtyp.com/auth/authority"
@@ -167,44 +163,17 @@ func TestPasskey_K1_K2(t *testing.T) {
 		}
 	})
 
-	t.Run("K2 - user with no passkey and old session calls RegisterOptions -> 401 Recent Login Required", func(t *testing.T) {
+	t.Run("K2 - user with no passkey and no invitation calls RegisterOptions -> 401", func(t *testing.T) {
 		env2 := setupPasskeyEnv(t) // new user, no passkey
-
-		// Age the main session > 300s
-		sess, err := env2.m.GetSession(env2.cMain.Value)
-		if err != nil {
-			t.Fatal(err)
-		}
-		age := time.Unix(301)
-		sess.CreatedAt -= age
-		sess.AbsoluteAt -= age
-		sess.ExpiresAt -= age
-		if err := env2.db.Update(rowOf(sess), orm.Eq(authority.Session_.Id, sessionRowKey(sess.Id))); err != nil {
-			t.Fatal(err)
-		}
-
-		// Flush cache by recreating
-		m2, _ := authority.New(env2.db, auth.Config{IDs: testIDs, Events: &mockPublisher{}})
-		mainPolicy := auth.SessionPolicy{Absolute: 3600, Idle: 900, Assurance: model.AssuranceSingleFactor}
-		mainStrat, _ := cookie.New(m2, cookie.Options{Name: "session", Domain: "", Policy: mainPolicy})
-		m2.SetStrategy(mainStrat)
-
-		pk, _ := passkey.New(env2.db, testIDs, m2, m2.Ports().Report, "https://app.example.com")
-		r2 := &mock.Router{}
-		m2.MountAPI(r2)
-		pk.Mount(r2)
 
 		ctx := &mock.Context{InMethod: "POST", InPath: passkey.PathRegisterOptions}
 		ctx.SetValue(router.ContextKeyNetwork, router.NetworkLocal)
 		ctx.SetCookie(env2.cMain)
 
-		m2.Authenticate()(func(c router.Context) { r2.Invoke("POST", passkey.PathRegisterOptions, c.(*mock.Context)) })(ctx)
+		env2.m.Authenticate()(func(c router.Context) { env2.r.Invoke("POST", passkey.PathRegisterOptions, c.(*mock.Context)) })(ctx)
 
 		if ctx.Status != 401 {
 			t.Errorf("expected 401, got %d", ctx.Status)
-		}
-		if ctx.GetHeader("WWW-Authenticate") != passkey.ChallengeRecentLogin {
-			t.Errorf("expected header %q, got %q", passkey.ChallengeRecentLogin, ctx.GetHeader("WWW-Authenticate"))
 		}
 	})
 }
@@ -212,11 +181,16 @@ func TestPasskey_K1_K2(t *testing.T) {
 func TestPasskey_K3(t *testing.T) {
 	env := setupPasskeyEnv(t)
 
-	t.Run("K3 - first enrollment from fresh session succeeds and replay fails", func(t *testing.T) {
+	t.Run("K3 - first enrollment with invitation succeeds and replay fails", func(t *testing.T) {
+		invCode, err := env.pk.CreateInvitation(env.userID, "admin")
+		if err != nil {
+			t.Fatal(err)
+		}
 		// 1. Get options
 		ctxOpt := &mock.Context{InMethod: "POST", InPath: passkey.PathRegisterOptions}
 		ctxOpt.SetValue(router.ContextKeyNetwork, router.NetworkLocal)
 		ctxOpt.SetCookie(env.cMain)
+		ctxOpt.SetHeader(passkey.HeaderInvitation, invCode)
 
 		env.m.Authenticate()(func(c router.Context) {
 			env.r.Invoke("POST", passkey.PathRegisterOptions, c.(*mock.Context))
@@ -241,6 +215,7 @@ func TestPasskey_K3(t *testing.T) {
 		ctxReg := &mock.Context{InMethod: "POST", InPath: passkey.PathRegister, InBody: []byte(base64.URLEncode([]byte(respBody)))}
 		ctxReg.SetValue(router.ContextKeyNetwork, router.NetworkLocal)
 		ctxReg.SetCookie(env.cMain)
+		ctxReg.SetHeader(passkey.HeaderInvitation, invCode)
 
 		env.m.Authenticate()(func(c router.Context) {
 			env.r.Invoke("POST", passkey.PathRegister, c.(*mock.Context))

@@ -50,9 +50,14 @@ func (t Mode) Build(p auth.Ports) (auth.Authenticator, error) {
 		}
 		return p.MakeAdmin(u.Id)
 	}
-	return New(p.Identities, devices, p.Sessions, p.Report, p.Proxies,
+	opts := []Option{
 		WithRateLimit(p.Limiter),
-		WithFirstAdminSetup(p.HasAdmin, create)), nil
+		WithFirstAdminSetup(p.HasAdmin, create),
+	}
+	if p.IssueFirstPasskey != nil {
+		opts = append(opts, WithFirstPasskey(p.IssueFirstPasskey))
+	}
+	return New(p.Identities, devices, p.Sessions, p.Report, p.Proxies, opts...), nil
 }
 
 var _ auth.Mode = Mode{}

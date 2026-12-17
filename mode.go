@@ -23,9 +23,10 @@ type ModeWithTables interface {
 	Migrate(conn ddl.Execer, c ddl.Compiler) error
 }
 
-// StepUpIssuer starts a session proven by a second factor (a passkey).
+// StepUpIssuer starts and revokes sessions proven by a second factor (a passkey).
 type StepUpIssuer interface {
 	IssueStepUpSession(ctx router.Context, userID string) error
+	RevokeStepUp(userID string) error
 }
 
 // PrincipalReader says who a request is without touching it.
@@ -54,6 +55,8 @@ type Ports struct {
 	HasAdmin func() (bool, error)
 	// Built returns the module the app built for def (for example the register of trusted devices).
 	Built func(def model.ModuleDefinition) (model.ModuleNaming, error)
+	// IssueFirstPasskey, when set by passkey, issues a one-time invitation code for the first administrator created by another mode's setup.
+	IssueFirstPasskey func(userID string) (string, error)
 }
 
 // MigrateModes is the migration step of the chosen sign-in modes: it creates the tables of each one that keeps

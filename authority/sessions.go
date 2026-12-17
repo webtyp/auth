@@ -237,6 +237,24 @@ func (m *Module) DeleteSession(id string) error {
 	return err
 }
 
+// RevokeStepUp deletes all multi-factor (step-up) sessions of userID.
+func (m *Module) RevokeStepUp(userID string) error {
+	qb := m.db.Query(&Session{}).
+		Where(Session_.UserId).Eq(userID).
+		Where(Session_.Assurance).Eq(int64(model.AssuranceMultiFactor))
+	var results SessionList
+	if err := qb.ReadList(&results); err != nil {
+		return err
+	}
+	for _, r := range results {
+		m.cache.delete(r.Id)
+		if err := m.db.Delete(r, orm.Eq(Session_.Id, r.Id)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (m *Module) PurgeExpiredSessions() error {
 	now := time.NowUnix()
 

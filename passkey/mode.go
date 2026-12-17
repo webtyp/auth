@@ -3,6 +3,7 @@ package passkey
 import (
 	"webtyp.com/auth"
 	"webtyp.com/ddl"
+	"webtyp.com/env"
 	"webtyp.com/fmt"
 )
 
@@ -11,7 +12,15 @@ import (
 //
 //	SignIn: []auth.Mode{passkey.Mode{Origin: "https://app.example.com"}}
 type Mode struct {
-	Origin string // exactly what the browser shows in the address bar, port included
+	Origin       string // empty = https://$APP_DOMAIN, or https://localhost in development
+	WithoutSetup bool   // true when another mode (e.g. trusted_ip) owns the first-administrator setup
+}
+
+func originFromEnv() string {
+	if d := env.Get(env.AppDomain); d != "" {
+		return "https://" + d
+	}
+	return "https://localhost"
 }
 
 // Build makes the mode with the pieces of p. While no administrator exists it writes a one-time setup code in the log
@@ -19,15 +28,20 @@ type Mode struct {
 func (k Mode) Build(p auth.Ports) (auth.Authenticator, error) {
 	sessions := struct {
 		auth.PrincipalReader
+		auth.SessionIssuer
 		auth.StepUpIssuer
-	}{p.Principal, p.StepUp}
-	m, err := New(p.DB, p.IDs, sessions, p.Report, k.Origin)
+	}{p.Principal, p.Sessions, p.StepUp}
+	origin := k.Origin
+	if origin == "" {
+		origin = originFromEnv()
+	}
+	m, err := New(p.DB, p.IDs, sessions, p.Report, origin)
 	if err != nil {
 		return nil, err
 	}
 	m.limiter = p.Limiter
 	m.proxies = p.Proxies
-	if p.HasAdmin == nil || p.MakeAdmin == nil {
+	if k.WithoutSetup || p.HasAdmin == nil || p.MakeAdmin == nil {
 		return m, nil
 	}
 	exists, err := p.HasAdmin()
