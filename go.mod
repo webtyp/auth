@@ -8,7 +8,7 @@ require (
 	webtyp.com/crud v0.0.55
 	webtyp.com/crypto v0.0.34
 	webtyp.com/ddl v0.0.68
-	webtyp.com/dom v0.13.42
+	webtyp.com/dom v0.13.47
 	webtyp.com/env v0.1.7
 	webtyp.com/events v0.1.23
 	webtyp.com/fetch v0.1.34
@@ -26,7 +26,7 @@ require (
 	webtyp.com/storage v0.2.16
 	webtyp.com/time v0.6.8
 	webtyp.com/user v0.3.36
-	webtyp.com/view v0.6.135
+	webtyp.com/view v0.6.136
 	webtyp.com/webauthn v0.1.35
 	webtyp.com/widget v0.6.61
 )
@@ -46,7 +46,7 @@ require (
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/font v0.0.8 // indirect
-	webtyp.com/icons v0.0.60 // indirect
+	webtyp.com/icons v0.0.61 // indirect
 	webtyp.com/image v0.1.30 // indirect
 	webtyp.com/keyring v0.2.12 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
