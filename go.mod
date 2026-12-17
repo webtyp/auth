@@ -5,9 +5,9 @@ go 1.27.4
 require (
 	webtyp.com/await v0.1.2
 	webtyp.com/base64 v0.0.6
-	webtyp.com/crud v0.0.54
+	webtyp.com/crud v0.0.55
 	webtyp.com/crypto v0.0.34
-	webtyp.com/ddl v0.0.67
+	webtyp.com/ddl v0.0.68
 	webtyp.com/dom v0.13.42
 	webtyp.com/env v0.1.7
 	webtyp.com/events v0.1.23
@@ -23,10 +23,10 @@ require (
 	webtyp.com/orm v0.12.77
 	webtyp.com/router v0.5.28
 	webtyp.com/securityevent v0.0.12
-	webtyp.com/storage v0.2.15
+	webtyp.com/storage v0.2.16
 	webtyp.com/time v0.6.8
 	webtyp.com/user v0.3.36
-	webtyp.com/view v0.6.132
+	webtyp.com/view v0.6.135
 	webtyp.com/webauthn v0.1.35
 	webtyp.com/widget v0.6.61
 )
