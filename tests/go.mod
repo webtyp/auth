@@ -23,7 +23,7 @@ go 1.27.4
 
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.245
+	webtyp.com/auth v0.0.246
 	webtyp.com/base64 v0.0.6
 	webtyp.com/crud v0.0.55
 	webtyp.com/crypto v0.0.34
@@ -31,7 +31,7 @@ require (
 	webtyp.com/env v0.1.7
 	webtyp.com/events v0.1.23
 	webtyp.com/fmt v1.0.5
-	webtyp.com/form v0.4.95
+	webtyp.com/form v0.4.99
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.55
 	webtyp.com/model v0.2.36
@@ -112,7 +112,6 @@ require (
 	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/webauthn v0.1.35 // indirect
 	webtyp.com/widget v0.6.61 // indirect
-	webtyp.com/widgetstyle v0.0.11 // indirect
 )
 
 replace webtyp.com/auth => ..
