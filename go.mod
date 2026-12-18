@@ -14,7 +14,7 @@ require (
 	webtyp.com/fetch v0.1.34
 	webtyp.com/fmt v1.0.5
 	webtyp.com/form v0.4.95
-	webtyp.com/html v0.0.36
+	webtyp.com/html v0.0.42
 	webtyp.com/input v0.2.20
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.55
