@@ -3,7 +3,7 @@ module webtyp.com/auth/stories
 go 1.27.4
 
 require (
-	webtyp.com/apptest v0.0.24
+	webtyp.com/apptest v0.0.27
 	webtyp.com/crud v0.0.56
 	webtyp.com/json v0.5.40
 	webtyp.com/model v0.2.36
@@ -57,11 +57,11 @@ require (
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/postgres v0.4.60 // indirect
 	webtyp.com/preferences v0.0.36 // indirect
-	webtyp.com/pwa v0.2.70 // indirect
+	webtyp.com/pwa v0.2.72 // indirect
 	webtyp.com/router v0.5.29 // indirect
 	webtyp.com/screenshot v0.0.2 // indirect
 	webtyp.com/securityevent v0.0.13 // indirect
-	webtyp.com/sitec v0.2.156 // indirect
+	webtyp.com/sitec v0.2.158 // indirect
 	webtyp.com/storage v0.2.16 // indirect
 	webtyp.com/svg v0.3.56 // indirect
 	webtyp.com/time v0.6.9 // indirect
