@@ -7,6 +7,8 @@
 package entry
 
 import (
+	"errors"
+
 	"webtyp.com/auth"
 	passkey "webtyp.com/auth/passkey/wire"
 	"webtyp.com/base64"
@@ -162,17 +164,32 @@ func (f passkeySecondFactor) Enroll(invitationCode string, done func(error)) {
 	}()
 }
 
+type setupCodeError struct{ status int }
+
+func (e setupCodeError) Error() string { return fmt.Err(errStatus, fmt.Convert(e.status).String()).Error() }
+
+type passkeyCeremonyError struct{ cause error }
+
+func (e passkeyCeremonyError) Error() string { return e.cause.Error() }
+
+func serverStatusError(status int) error {
+	if status >= 400 && status < 500 {
+		return setupCodeError{status: status}
+	}
+	return fmt.Err(errStatus, fmt.Convert(status).String())
+}
+
 // createPasskey asks optionsPath for registration options, creates the credential and sends it to finishPath.
 func createPasskey(passkeys webauthn.Ceremonies, optionsPath string, optionsBody []byte, finishPath, headerName, headerValue string) error {
 	if passkeys == nil {
-		return errNoPasskeys
+		return passkeyCeremonyError{cause: errNoPasskeys}
 	}
 	status, data, err := postWithHeader(optionsPath, headerName, headerValue, optionsBody)
 	if err != nil {
 		return err
 	}
 	if status != 200 {
-		return fmt.Err(errStatus, fmt.Convert(status).String())
+		return serverStatusError(status)
 	}
 
 	var opts passkey.RegisterOptions
@@ -198,7 +215,7 @@ func createPasskey(passkeys webauthn.Ceremonies, optionsPath string, optionsBody
 		UserVerification: "required",
 	})
 	if err != nil {
-		return err
+		return passkeyCeremonyError{cause: err}
 	}
 
 	status, _, err = postWithHeader(finishPath, headerName, headerValue, []byte(cred.RawResponse))
@@ -206,21 +223,50 @@ func createPasskey(passkeys webauthn.Ceremonies, optionsPath string, optionsBody
 		return err
 	}
 	if status != 204 {
-		return fmt.Err(errStatus, fmt.Convert(status).String())
+		return serverStatusError(status)
 	}
 	return nil
 }
 
 const (
-	textSignInPasskey   lang.Text = "Sign in with a passkey"
-	textPasskeySubtitle lang.Text = "Unlock your phone or computer to continue"
-	textPasskeyFailed   lang.Text = "Your passkey could not be verified"
-	textCreateAdmin     lang.Text = "Create administrator"
-	textSetupSubtitle   lang.Text = "First setup: create the administrator with your passkey"
-	textSetupFailed     lang.Text = "Wrong code: check it and try again"
-	setupWrapperID                = "passkey-setup-wrapper"
-	fieldSetupCode                = "code"
+	textSignInPasskey      lang.Text = "Sign in with a passkey"
+	textPasskeySubtitle    lang.Text = "Unlock your phone or computer to continue"
+	textPasskeyFailed      lang.Text = "Your passkey could not be verified"
+	textCreateAdmin        lang.Text = "Create administrator"
+	textSetupSubtitle      lang.Text = "First setup: create the administrator with your passkey"
+	textSetupFailed        lang.Text = "Wrong code: check it and try again"
+	textSetupPasskeyFailed lang.Text = "Passkey cancelled or not supported on this device"
+	textSetupCodeLabel     lang.Text = "Setup code"
+	textSetupCodeHelp      lang.Text = "Printed in the server log"
+	setupWrapperID                   = "passkey-setup-wrapper"
+	fieldSetupCode                   = "code"
 )
+
+func passkeySetupFields() []model.Field {
+	fields := make([]model.Field, len(auth.SetupDataModel.Fields))
+	copy(fields, auth.SetupDataModel.Fields)
+	for i := range fields {
+		if fields[i].Name == fieldSetupCode {
+			fields[i].Label = string(textSetupCodeLabel)
+			fields[i].Help = string(textSetupCodeHelp)
+		}
+	}
+	return fields
+}
+
+type passkeySetupData struct {
+	*auth.SetupData
+}
+
+func (p *passkeySetupData) Schema() []model.Field { return passkeySetupFields() }
+
+func setupErrorText(err error) lang.Text {
+	var codeErr setupCodeError
+	if errors.As(err, &codeErr) {
+		return textSetupFailed
+	}
+	return textSetupPasskeyFailed
+}
 
 // Screen is the passkey entry screen (a view.EntryScreen): the setup form while the server waits for its first
 // administrator, the passkey button otherwise. A passkey works at every door, so it is always open.
@@ -261,7 +307,7 @@ func signInEntry(passkeys webauthn.Ceremonies) view.Entry {
 func setupEntry(d view.BrowserDeps) (view.Entry, error) {
 	message := NewString("")
 	data := &auth.SetupData{}
-	f, err := form.New(setupWrapperID, data, d.IDs)
+	f, err := form.New(setupWrapperID, &passkeySetupData{SetupData: data}, d.IDs)
 	if err != nil {
 		return view.Entry{}, err
 	}
@@ -272,7 +318,7 @@ func setupEntry(d view.BrowserDeps) (view.Entry, error) {
 	f.OnSubmit(func(fd model.Fielder, done func(error)) {
 		go func() {
 			if err := setup(passkeysOf(d), data.Code, data.Name); err != nil {
-				msg := lang.Translate(textSetupFailed).String()
+				msg := lang.Translate(setupErrorText(err)).String()
 				message.Set(msg)
 				done(fmt.Err(msg))
 				return

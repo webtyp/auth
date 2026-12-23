@@ -4,13 +4,12 @@
 package frontend
 
 import (
-	"syscall/js"
-
 	"webtyp.com/auth/devicepermit"
 	"webtyp.com/await"
 	"webtyp.com/base64"
 	"webtyp.com/fetch"
 	"webtyp.com/fmt"
+	"webtyp.com/js"
 	"webtyp.com/json"
 )
 
