@@ -9,14 +9,14 @@ require (
 	webtyp.com/crypto v0.0.34
 	webtyp.com/ddl v0.0.68
 	webtyp.com/dom v0.13.47
-	webtyp.com/env v0.1.11
+	webtyp.com/env v0.1.13
 	webtyp.com/events v0.1.23
 	webtyp.com/fetch v0.1.34
 	webtyp.com/fmt v1.0.5
 	webtyp.com/form v0.4.99
 	webtyp.com/html v0.0.42
 	webtyp.com/input v0.2.20
-	webtyp.com/js v0.1.14
+	webtyp.com/js v0.1.15
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.55
 	webtyp.com/lang v0.1.25
@@ -47,7 +47,7 @@ require (
 	webtyp.com/filetype v0.1.5 // indirect
 	webtyp.com/icons v0.0.62 // indirect
 	webtyp.com/image v0.1.30 // indirect
-	webtyp.com/keyring v0.2.16 // indirect
+	webtyp.com/keyring v0.2.17 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/svg v0.3.56 // indirect
 )
