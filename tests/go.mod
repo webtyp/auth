@@ -38,7 +38,7 @@ require (
 	webtyp.com/orm v0.13.3
 	webtyp.com/router v0.5.34
 	webtyp.com/securityevent v0.0.18
-	webtyp.com/server v0.2.189
+	webtyp.com/server v0.2.190
 	webtyp.com/sitec v0.2.173
 	webtyp.com/sqlite v0.3.57
 	webtyp.com/time v0.7.2
