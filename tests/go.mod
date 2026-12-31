@@ -23,7 +23,7 @@ go 1.27.4
 
 require (
 	modernc.org/sqlite v1.58.0
-	webtyp.com/auth v0.0.264
+	webtyp.com/auth v0.0.265
 	webtyp.com/base64 v0.0.7
 	webtyp.com/crud v0.1.5
 	webtyp.com/crypto v0.0.34
@@ -31,7 +31,7 @@ require (
 	webtyp.com/env v0.1.14
 	webtyp.com/events v0.1.25
 	webtyp.com/fmt v1.0.6
-	webtyp.com/form v0.4.115
+	webtyp.com/form v0.4.116
 	webtyp.com/json v0.5.40
 	webtyp.com/jwt v0.1.64
 	webtyp.com/model v0.3.2
@@ -44,7 +44,7 @@ require (
 	webtyp.com/time v0.7.2
 	webtyp.com/unixid v0.3.11
 	webtyp.com/user v0.3.38
-	webtyp.com/view v0.7.6
+	webtyp.com/view v0.7.7
 )
 
 require (
@@ -87,7 +87,7 @@ require (
 	webtyp.com/deploy v0.4.0 // indirect
 	webtyp.com/device v0.1.8 // indirect
 	webtyp.com/document v0.1.0 // indirect
-	webtyp.com/dom v0.13.49 // indirect
+	webtyp.com/dom v0.13.50 // indirect
 	webtyp.com/escape v0.1.2 // indirect
 	webtyp.com/fetch v0.1.36 // indirect
 	webtyp.com/filepath v0.1.3 // indirect
@@ -96,8 +96,8 @@ require (
 	webtyp.com/font v0.0.8 // indirect
 	webtyp.com/goesm v0.1.4 // indirect
 	webtyp.com/html v0.0.46 // indirect
-	webtyp.com/icons v0.0.73 // indirect
-	webtyp.com/image v0.1.44 // indirect
+	webtyp.com/icons v0.0.74 // indirect
+	webtyp.com/image v0.1.45 // indirect
 	webtyp.com/input v0.2.27 // indirect
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/keyring v0.2.19 // indirect
@@ -108,7 +108,7 @@ require (
 	webtyp.com/pwa v0.3.2 // indirect
 	webtyp.com/sqlt v0.1.0 // indirect
 	webtyp.com/storage v0.3.1 // indirect
-	webtyp.com/svg v0.3.58 // indirect
+	webtyp.com/svg v0.3.59 // indirect
 	webtyp.com/tinygo v1.0.2 // indirect
 	webtyp.com/webauthn v0.1.36 // indirect
 	webtyp.com/widget v0.6.62 // indirect
