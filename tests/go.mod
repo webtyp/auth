@@ -38,7 +38,7 @@ require (
 	webtyp.com/orm v0.13.3
 	webtyp.com/router v0.5.34
 	webtyp.com/securityevent v0.0.18
-	webtyp.com/server v0.2.182
+	webtyp.com/server v0.2.189
 	webtyp.com/sitec v0.2.173
 	webtyp.com/sqlite v0.3.57
 	webtyp.com/time v0.7.2
@@ -85,7 +85,7 @@ require (
 	webtyp.com/dbus v0.1.1 // indirect
 	webtyp.com/definitioncheck v0.0.22 // indirect
 	webtyp.com/deploy v0.4.0 // indirect
-	webtyp.com/device v0.1.8 // indirect
+	webtyp.com/device v0.1.9 // indirect
 	webtyp.com/document v0.1.0 // indirect
 	webtyp.com/dom v0.13.50 // indirect
 	webtyp.com/escape v0.1.2 // indirect
@@ -105,7 +105,7 @@ require (
 	webtyp.com/minify/v2 v2.25.1 // indirect
 	webtyp.com/modfind v0.0.13 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/pwa v0.3.2 // indirect
+	webtyp.com/pwa v0.3.6 // indirect
 	webtyp.com/sqlt v0.1.0 // indirect
 	webtyp.com/storage v0.3.1 // indirect
 	webtyp.com/svg v0.3.59 // indirect
