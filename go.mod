@@ -8,13 +8,13 @@ require (
 	webtyp.com/crud v0.1.5
 	webtyp.com/crypto v0.0.34
 	webtyp.com/ddl v0.0.71
-	webtyp.com/dom v0.13.50
+	webtyp.com/dom v0.13.51
 	webtyp.com/env v0.1.16
 	webtyp.com/events v0.1.25
 	webtyp.com/fetch v0.1.36
 	webtyp.com/fmt v1.0.6
 	webtyp.com/form v0.4.117
-	webtyp.com/html v0.0.47
+	webtyp.com/html v0.0.48
 	webtyp.com/input v0.2.27
 	webtyp.com/js v0.1.15
 	webtyp.com/json v0.5.40
@@ -28,7 +28,7 @@ require (
 	webtyp.com/time v0.7.2
 	webtyp.com/unixid v0.3.11
 	webtyp.com/user v0.3.38
-	webtyp.com/view v0.7.7
+	webtyp.com/view v0.7.8
 	webtyp.com/webauthn v0.1.37
 	webtyp.com/widget v0.6.62
 )
@@ -45,9 +45,9 @@ require (
 	webtyp.com/filepath v0.1.3 // indirect
 	webtyp.com/files v0.0.4 // indirect
 	webtyp.com/filetype v0.1.5 // indirect
-	webtyp.com/icons v0.0.74 // indirect
-	webtyp.com/image v0.1.46 // indirect
+	webtyp.com/icons v0.0.75 // indirect
+	webtyp.com/image v0.1.47 // indirect
 	webtyp.com/keyring v0.2.21 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
-	webtyp.com/svg v0.3.59 // indirect
+	webtyp.com/svg v0.3.60 // indirect
 )
